@@ -519,3 +519,15 @@ def test_isolation_rating_rated_voltage_needs_voltage(isolation):
 
 def test_isolation_rating_material_group_closed(isolation):
     assert not valid(isolation, {"materialGroup": "III"})
+
+
+def test_provenance_accepts_digitized_from_graph(registry):
+    """A curve read off a datasheet graph is labelled digitizedFromGraph; an unknown verification is rejected."""
+    schema = {"$ref": "https://psma.com/peas/utils.json#/$defs/provenance"}
+    v = Draft202012Validator(schema, registry=registry)
+    entry = {"source": "manufacturerDatasheet", "sourceName": "Vendor datasheet",
+             "sourceUrl": "https://example.com/part.pdf", "retrievedDate": "2026-11-03",
+             "fields": ["curves.rdsOnVsTj"], "verification": "digitizedFromGraph",
+             "verificationDate": "2026-11-03"}
+    assert not list(v.iter_errors([entry]))
+    assert list(v.iter_errors([dict(entry, verification="digitisedFromGraph")]))

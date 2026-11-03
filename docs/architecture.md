@@ -360,6 +360,7 @@ came from. Optional and closed, so records without it remain valid. Each entry:
 | `sourceUrl` | URL the value came from (optional) |
 | `retrievedDate` | `YYYY-MM-DD` (optional) |
 | `fields` | which `datasheetInfo` fields this source supplied — for mixed-source records (optional) |
+| `verification` | how far the claim was confirmed, weakest to strongest: `notAttempted` · `sourceUnreachable` · `documentUnreadable` · `citationOnly` · `existenceConfirmed` · `seriesConfirmed` · `partNamed` · `digitizedFromGraph` (curve points read off a plotted graph because the manufacturer publishes them in no numeric form) · `valuesReadFromSource`; plus `disproven` and `inferredNotVerified` |
 
 It is a **list**: a record may combine sources (e.g. specs from the datasheet, a rated
 voltage from a distributor, a missing field back-filled by librarian enrichment). The

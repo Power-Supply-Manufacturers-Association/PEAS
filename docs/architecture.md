@@ -480,7 +480,7 @@ stating a datasheet's per-band table, so the building blocks live in `utils.json
 - `rfBandBase`: one band (one datasheet column). `frequency` gives the band edges in Hz
   (`minimum` / `maximum`; `nominal` only for a printed centre frequency), plus `name`,
   `insertionLoss`, `returnLoss`, `vswr`. It is an OPEN base: each module composes it by `allOf`
-  with its own fields (FAS `rfFilterPassband`, RFAS `antennaBand`, MAS balun bands) and seals
+  with its own fields (RFAS `rfFilterPassband` and `antennaBand`, MAS balun bands) and seals
   the result with top-level `unevaluatedProperties: false`. Return loss and VSWR are stored as
   printed and never converted into each other.
 - `rfAttenuationPoint`: one out-of-band attenuation / rejection row (`frequency` as a point
@@ -499,13 +499,14 @@ field. Every other quantity stays SI (Hz, W, Ω, °C, efficiency as a fraction).
 
 | Discriminator | Module | `$id` base | Families (key inside the part) |
 |---|---|---|---|
-| `filter` | FAS, Filter Agnostic Structure | `https://psma.com/fas/` | `powerLineFilter` (provisional field set), `signalLineFilter`, `rfFilter` |
-| `rf` | RFAS, RF Agnostic Structure | `https://psma.com/rfas/` | `antenna` |
+| `filter` | FAS, Filter Agnostic Structure | `https://psma.com/fas/` | `powerLineFilter` (provisional field set), `signalLineFilter` |
+| `rf` | RFAS, RF Agnostic Structure | `https://psma.com/rfas/` | `antenna`, `rfFilter` |
 
 Both follow the key-discriminated SAS / TDAS pattern: the part object holds exactly one family
 key, or is the empty pre-sourcing seed `{}`, so a new family joins as a new key without a PEAS
 edit. `peas.json` carries a `oneOf` branch, a root `properties` entry and an `allOf` pin of
 `inputs.designRequirements` to the module's requirement schema for each. Catalogue records live
 in `TAS/data/filters.ndjson` (`{"filter": {...}}`) and `TAS/data/rf.ndjson` (`{"rf": {...}}`).
-Boundaries: baluns are MAS (subtype `balun`, RFC 0022), LEDs are SAS (`led` device), simple
+RF filters were drafted under FAS and moved to RFAS the same day (Alf, 2026-11-29): FAS is
+the EMI-filter module (the IEC 60939 world), RFAS the RF module. Boundaries: baluns are MAS (subtype `balun`, RFC 0022), LEDs are SAS (`led` device), simple
 feedthrough capacitors stay CAS and filtered connectors stay CONAS.

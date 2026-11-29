@@ -289,7 +289,7 @@
             ]
         },
         {
-            "description": "Filter part -- EMI power-line filter, signal-line / feedthrough EMI filter or RF filter -- defined by FAS. The families are discriminated INSIDE the object by a family key (`powerLineFilter` | `signalLineFilter` | `rfFilter`, the TDAS / SAS pattern), so a new FAS family needs no PEAS edit. Simple 3-terminal feedthrough capacitors stay CAS, filtered connectors stay CONAS.",
+            "description": "Filter part -- EMI power-line filter or signal-line / feedthrough EMI filter -- defined by FAS. The families are discriminated INSIDE the object by a family key (`powerLineFilter` | `signalLineFilter`, the TDAS / SAS pattern), so a new FAS family needs no PEAS edit. RF filters are RFAS (`rf`), simple 3-terminal feedthrough capacitors stay CAS, filtered connectors stay CONAS.",
             "properties": {
                 "filter": {
                     "$ref": "https://psma.com/fas/filter.json"
@@ -300,7 +300,7 @@
             ]
         },
         {
-            "description": "RF part -- currently antennas -- defined by RFAS. The families are discriminated INSIDE the object by a family key (`antenna`; isolators, circulators, couplers and attenuators would join as further keys), so a new RFAS family needs no PEAS edit. RF filters are FAS (`filter`), baluns are MAS (`magnetic`, electrical subtype balun).",
+            "description": "RF part -- antennas and RF filters -- defined by RFAS. The families are discriminated INSIDE the object by a family key (`antenna` | `rfFilter`; isolators, circulators, couplers and attenuators would join as further keys), so a new RFAS family needs no PEAS edit. EMI line filters are FAS (`filter`), baluns are MAS (`magnetic`, electrical subtype balun).",
             "properties": {
                 "rf": {
                     "$ref": "https://psma.com/rfas/rf.json"

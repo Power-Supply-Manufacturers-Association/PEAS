@@ -1791,6 +1791,85 @@
                 "format"
             ]
         },
+        "rfBandBase": {
+            "title": "rfBandBase",
+            "description": "One frequency band (one column) of an RF part's datasheet table. Open base: modules extend it by allOf and seal the composed object with top-level unevaluatedProperties:false. Loss figures are positive dB magnitudes as printed (dB is a documented SI exception, like dBA); a sheet printing 'Return loss < -10 dB' is stored as returnLoss.minimum = 10. dimensionWithTolerance keeps the sheet's min/typ/max columns: minimum = Min., nominal = Typ., maximum = Max.",
+            "type": "object",
+            "properties": {
+                "name": {
+                    "description": "Band label as printed (e.g. 'GPS L1', '2.4 GHz band'). Omit when the sheet has one unnamed band.",
+                    "type": "string"
+                },
+                "frequency": {
+                    "description": "Band edges in Hz: minimum = lower edge, maximum = upper edge. nominal = centre frequency, only when the sheet prints one.",
+                    "$ref": "#/$defs/dimensionWithTolerance"
+                },
+                "insertionLoss": {
+                    "description": "Insertion loss over the band, in dB (positive).",
+                    "$ref": "#/$defs/dimensionWithTolerance"
+                },
+                "returnLoss": {
+                    "description": "Return loss over the band, in dB (positive). A sheet that prints VSWR instead uses vswr; do not convert one into the other.",
+                    "$ref": "#/$defs/dimensionWithTolerance"
+                },
+                "vswr": {
+                    "description": "Voltage standing-wave ratio over the band, dimensionless (>= 1).",
+                    "$ref": "#/$defs/dimensionWithTolerance"
+                }
+            },
+            "required": [
+                "frequency"
+            ]
+        },
+        "rfAttenuationPoint": {
+            "title": "rfAttenuationPoint",
+            "description": "One out-of-band attenuation / rejection row: attenuation at a frequency (frequency.nominal) or over a frequency range (frequency.minimum / maximum), in dB (positive).",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "frequency": {
+                    "description": "Frequency or range, in Hz.",
+                    "$ref": "#/$defs/dimensionWithTolerance"
+                },
+                "attenuation": {
+                    "description": "Attenuation in dB (positive); minimum = guaranteed, nominal = typical.",
+                    "$ref": "#/$defs/dimensionWithTolerance"
+                }
+            },
+            "required": [
+                "frequency",
+                "attenuation"
+            ]
+        },
+        "rfPowerRating": {
+            "title": "rfPowerRating",
+            "description": "RF power the part handles, in W. A sheet printing dBm is converted (P = 10^(dBm/10) mW). One entry per printed temperature / signal condition.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "power": {
+                    "description": "Power in W.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "temperature": {
+                    "description": "Ambient or base temperature of the rating, in degrees Celsius, when printed.",
+                    "type": "number"
+                },
+                "signal": {
+                    "description": "Signal the rating applies to. Absent = not stated.",
+                    "type": "string",
+                    "enum": [
+                        "continuousWave",
+                        "peak",
+                        "average"
+                    ]
+                }
+            },
+            "required": [
+                "power"
+            ]
+        },
         "schemaVersion": {
             "title": "Schema version",
             "description": "The release of the schema package that defines the document carrying this value, as a Semantic Versioning 2.0.0 string: a MAS document carries the MAS release it conforms to, a CAS document the CAS release, and so on. Every module's top-level document may carry it under the property name schemaVersion. Optional; if absent, the latest release of the document's package is assumed. Because of that, a tool that migrates a document written against an older release must stamp the release it migrated to, or the document will be read as the latest. A consumer that does not support the MAJOR version of a present value must reject the document rather than guess.",

@@ -470,3 +470,42 @@ The thermal numbers stay required and stay the numbers the thermal model uses:
 `thermalResistance` on a heatsink is the value read off the named part's curve at the design
 condition, `velocity` on forced convection is the air velocity where the named fan's P-Q curve
 meets the system's pressure drop. The URI is traceability, not a substitute for the number.
+
+## RF bands, filters and antennas (FAS / RFAS, 2026-11-29)
+
+Approved by Alf on 2026-11-29 (`TAS/docs/proposals/2026-11-29-peas-rf-band.md`,
+`-filters.md`, `-antennas.md`, `-leds.md`; MAS-RFC 0022). Four RF families share one way of
+stating a datasheet's per-band table, so the building blocks live in `utils.json`:
+
+- `rfBandBase`: one band (one datasheet column). `frequency` gives the band edges in Hz
+  (`minimum` / `maximum`; `nominal` only for a printed centre frequency), plus `name`,
+  `insertionLoss`, `returnLoss`, `vswr`. It is an OPEN base: each module composes it by `allOf`
+  with its own fields (FAS `rfFilterPassband`, RFAS `antennaBand`, MAS balun bands) and seals
+  the result with top-level `unevaluatedProperties: false`. Return loss and VSWR are stored as
+  printed and never converted into each other.
+- `rfAttenuationPoint`: one out-of-band attenuation / rejection row (`frequency` as a point
+  or range in Hz, `attenuation` in dB; `minimum` = guaranteed, `nominal` = typical). Closed.
+- `rfPowerRating`: RF power handling in W (`power`, optional `temperature` in °C and `signal`
+  ∈ `continuousWave` / `peak` / `average`). A sheet printing dBm is converted to W. Closed.
+- S-parameters stay pointers (`sParameterReference`), never payloads.
+
+**Units: two documented SI exceptions.** RF losses, gains and ratios are in **dB** (gains in
+**dBi**), stored as positive magnitudes as printed ("return loss < -10 dB" is
+`returnLoss.minimum = 10`), the same kind of exception as acoustic noise in dBA. Phase angles
+printed in degrees (MAS balun `phaseBalance`) are stored in **degrees**, documented at the
+field. Every other quantity stays SI (Hz, W, Ω, °C, efficiency as a fraction).
+
+**Two new modules and discriminators.**
+
+| Discriminator | Module | `$id` base | Families (key inside the part) |
+|---|---|---|---|
+| `filter` | FAS, Filter Agnostic Structure | `https://psma.com/fas/` | `powerLineFilter` (provisional field set), `signalLineFilter`, `rfFilter` |
+| `rf` | RFAS, RF Agnostic Structure | `https://psma.com/rfas/` | `antenna` |
+
+Both follow the key-discriminated SAS / TDAS pattern: the part object holds exactly one family
+key, or is the empty pre-sourcing seed `{}`, so a new family joins as a new key without a PEAS
+edit. `peas.json` carries a `oneOf` branch, a root `properties` entry and an `allOf` pin of
+`inputs.designRequirements` to the module's requirement schema for each. Catalogue records live
+in `TAS/data/filters.ndjson` (`{"filter": {...}}`) and `TAS/data/rf.ndjson` (`{"rf": {...}}`).
+Boundaries: baluns are MAS (subtype `balun`, RFC 0022), LEDs are SAS (`led` device), simple
+feedthrough capacitors stay CAS and filtered connectors stay CONAS.

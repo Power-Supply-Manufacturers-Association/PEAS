@@ -17,7 +17,7 @@ from referencing.jsonschema import DRAFT202012
 
 REPO = Path(__file__).resolve().parents[1]
 WORKSPACE = REPO.parent
-SIBLINGS = ["PEAS", "MAS", "CAS", "SAS", "RAS", "AAS", "CTAS", "CONAS", "TDAS", "EMAS", "TMAS", "TAS", "CIAS", "COAS"]
+SIBLINGS = ["PEAS", "MAS", "CAS", "SAS", "RAS", "AAS", "CTAS", "CONAS", "TDAS", "EMAS", "TMAS", "FAS", "RFAS", "TAS", "CIAS", "COAS"]
 PEAS_SCHEMAS = sorted(REPO.glob("schemas/**/*.json"))
 
 
@@ -204,6 +204,57 @@ def test_thermal_management_empty_seed_validates(peas):
 def test_thermal_management_design_requirements_pinned_to_tmas(peas):
     # The allOf pin: a thermalManagement document must carry TMAS requirements (family required).
     doc = {"inputs": {"designRequirements": {"name": "no family"}}, "thermalManagement": {}}
+    assert not valid(peas, doc)
+
+
+FILTER_EXAMPLES = sorted((WORKSPACE / "FAS/examples").glob("*.json"))
+RF_EXAMPLES = sorted((WORKSPACE / "RFAS/examples").glob("*.json"))
+
+
+@pytest.mark.parametrize("path", FILTER_EXAMPLES, ids=lambda p: p.name)
+def test_filter_validates_as_peas(peas, path):
+    # FAS parts (power-line, signal-line and RF filters) are first-class PEAS citizens.
+    doc = json.loads(path.read_text())
+    assert valid(peas, {"inputs": doc["inputs"], "filter": doc["filter"]})
+
+
+def test_filter_examples_present():
+    # A deleted example must not turn the parametrized test above into "no cases".
+    assert len(FILTER_EXAMPLES) >= 3
+
+
+def test_filter_empty_seed_validates(peas):
+    doc = {"inputs": {"designRequirements": {"name": "433 MHz low-pass", "family": "rfFilter"}},
+           "filter": {}}
+    assert valid(peas, doc)
+
+
+def test_filter_design_requirements_pinned_to_fas(peas):
+    # The allOf pin: a filter document must carry FAS requirements (family required).
+    doc = {"inputs": {"designRequirements": {"name": "no family"}}, "filter": {}}
+    assert not valid(peas, doc)
+
+
+@pytest.mark.parametrize("path", RF_EXAMPLES, ids=lambda p: p.name)
+def test_rf_validates_as_peas(peas, path):
+    # RFAS parts (antennas) are first-class PEAS citizens.
+    doc = json.loads(path.read_text())
+    assert valid(peas, {"inputs": doc["inputs"], "rf": doc["rf"]})
+
+
+def test_rf_examples_present():
+    assert len(RF_EXAMPLES) >= 1
+
+
+def test_rf_empty_seed_validates(peas):
+    doc = {"inputs": {"designRequirements": {"name": "2.4 GHz chip antenna", "family": "antenna"}},
+           "rf": {}}
+    assert valid(peas, doc)
+
+
+def test_rf_design_requirements_pinned_to_rfas(peas):
+    # The allOf pin: an rf document must carry RFAS requirements (family required).
+    doc = {"inputs": {"designRequirements": {"name": "no family"}}, "rf": {}}
     assert not valid(peas, doc)
 
 

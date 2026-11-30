@@ -26,7 +26,7 @@ inline Fidelity::Origin origin_from_string(const std::string& raw) {
 }
 
 // {"origin": "REQUIREMENTS"|"DATASHEET"|"MKF_MODEL" (also accepts IDEAL/REAL/MKF),
-//  "allowStoredModelParams": bool, "curveFit": "NONE"|"AUTO"|"LADDER"|"FRACPOLE"|"ROSANO",
+//  "allowStoredModelParams": bool, "curveFit": "NONE"|"AUTO"|"LADDER"|"ROSANO",
 //  "components": {"<ref>": "<origin>", ...}}   — per-component origin overrides (see Fidelity.hpp)
 inline Fidelity fidelity_from_json(const nlohmann::json& j) {
     if (!j.is_object() || !j.contains("origin"))
@@ -42,7 +42,6 @@ inline Fidelity fidelity_from_json(const nlohmann::json& j) {
         if      (c == "NONE")     cf = Fidelity::CurveFit::NONE;
         else if (c == "AUTO")     cf = Fidelity::CurveFit::AUTO;
         else if (c == "LADDER")   cf = Fidelity::CurveFit::LADDER;
-        else if (c == "FRACPOLE") cf = Fidelity::CurveFit::FRACPOLE;
         else if (c == "ROSANO")   cf = Fidelity::CurveFit::ROSANO;
         else throw std::runtime_error("Fidelity: unknown curveFit '" + c + "'");
     }

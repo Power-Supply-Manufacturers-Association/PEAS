@@ -22,7 +22,7 @@ struct Fidelity {
     enum class Origin { REQUIREMENTS, DATASHEET, MKF_MODEL };
 
     // How a real equivalent circuit is fit from datasheet curves (when applicable).
-    enum class CurveFit { NONE, AUTO, LADDER, FRACPOLE, ROSANO };
+    enum class CurveFit { NONE, AUTO, LADDER, ROSANO };
 
     Origin origin;                          // no default — must be supplied
     bool allowStoredModelParams = false;    // OFF by default: stored modelParams.* used only when true

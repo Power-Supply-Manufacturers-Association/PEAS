@@ -546,7 +546,7 @@
         },
         "datasheetInfoThermalSemiconductor": {
             "title": "datasheetInfoThermalSemiconductor",
-            "description": "Semiconductor-specific thermal section for datasheetInfo: junction thermal resistances, temperature limits, and an optional Foster RC-ladder model.",
+            "description": "Semiconductor-specific thermal section for datasheetInfo: junction thermal resistances, junction temperature limits, the ambient operating and storage temperature ranges, and an optional Foster RC-ladder model.",
             "type": "object",
             "properties": {
                 "thermalResistanceJunctionCase": {
@@ -561,6 +561,10 @@
                     "description": "Case-to-heatsink thermal resistance R_th(c-s), in K/W.",
                     "type": "number"
                 },
+                "thermalResistanceJunctionSolderPoint": {
+                    "description": "Junction-to-solder-point thermal resistance R_th(j-s) (R_thJS, R_thJSP), in K/W.",
+                    "type": "number"
+                },
                 "junctionTemperatureMax": {
                     "description": "Absolute maximum junction temperature T_j(max), in °C.",
                     "type": "number"
@@ -568,6 +572,14 @@
                 "junctionTemperatureMin": {
                     "description": "Minimum junction temperature T_j(min), in °C.",
                     "type": "number"
+                },
+                "operatingTemperature": {
+                    "description": "Ambient (free-air) operating temperature range T_opr / T_amb, in °C: minimum and maximum. This is the AMBIENT range, not the junction range (junctionTemperatureMin / junctionTemperatureMax). Same name and type as datasheetInfoThermal.operatingTemperature.",
+                    "$ref": "#/$defs/dimensionWithTolerance"
+                },
+                "storageTemperature": {
+                    "description": "Non-operating storage temperature range T_stg, in °C: minimum and maximum.",
+                    "$ref": "#/$defs/dimensionWithTolerance"
                 },
                 "fosterNetwork": {
                     "description": "Foster RC ladder thermal model. Each element is {resistance: K/W, timeConstant: seconds} in order from junction outward.",

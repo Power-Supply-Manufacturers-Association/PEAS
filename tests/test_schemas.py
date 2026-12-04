@@ -296,6 +296,27 @@ def test_cooling_thermal_number_stays_required(registry):
         "part": "TAS/data/thermal_management.ndjson?partNumber=577202B00000G"}})
 
 
+def _thermal_semiconductor(registry):
+    return Draft202012Validator({"$ref": "https://psma.com/peas/utils.json#/$defs/datasheetInfoThermalSemiconductor"},
+                                registry=registry)
+
+
+def test_semiconductor_thermal_states_ambient_and_storage_ranges(registry):
+    # FOD817A (onsemi FOD814/FOD817 Rev 10, p.2): T_OPR -55..110 C ambient, T_STG -55..150 C, T_J max 125 C;
+    # an LED's R_thJS (Alf 2026-12-05).
+    v = _thermal_semiconductor(registry)
+    assert valid(v, {"junctionTemperatureMin": -55, "junctionTemperatureMax": 125,
+                     "operatingTemperature": {"minimum": -55, "maximum": 110},
+                     "storageTemperature": {"minimum": -55, "maximum": 150},
+                     "thermalResistanceJunctionSolderPoint": 120})
+
+
+def test_semiconductor_thermal_stays_closed(registry):
+    v = _thermal_semiconductor(registry)
+    assert not valid(v, {"ambientTemperature": {"maximum": 110}})
+    assert not valid(v, {"storageTemperature": 150})
+
+
 def test_transmission_line_validates(peas):
     doc = {
         "inputs": {"designRequirements": {}},

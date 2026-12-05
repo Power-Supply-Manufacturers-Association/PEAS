@@ -703,6 +703,14 @@
                     "type": "string",
                     "description": "Manufacturer order code"
                 },
+                "orderableCodes": {
+                    "description": "Every orderable code the manufacturer itself prints for THIS part, other than `reference`: the packing, reel-size, package or grade variants it lists under this same part (TI orderable part numbers under a generic part number, Infineon ordering codes under a product name). Each code is covered by this record's datasheetInfo; a code whose data differ from it is a separate part and gets its own record. Codes are kept exactly as printed (a hyphen can be identity: Eaton 10BJ6-0A is not 10BJ60A). Never derived from a suffix pattern, never a distributor's code. The evidence goes in the record's provenance[] with fields: [\"manufacturerInfo.orderableCodes\"], as for substitutesInfo.",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/$defs/orderableCode"
+                    }
+                },
                 "datasheetUrl": {
                     "type": "string",
                     "format": "uri",
@@ -727,6 +735,50 @@
             },
             "required": [
                 "name"
+            ]
+        },
+        "orderableCode": {
+            "title": "orderableCode",
+            "description": "One orderable code of a part, as its manufacturer prints it, with the packing facts the manufacturer states for that code. Only `code` is required: the other keys are written when the manufacturer states them for this code, never inferred from letters in the code.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "code"
+            ],
+            "properties": {
+                "code": {
+                    "type": "string",
+                    "pattern": "\\S",
+                    "description": "The orderable code exactly as the manufacturer prints it (case, hyphens, slashes and spaces kept)."
+                },
+                "packing": {
+                    "$ref": "#/$defs/packingKind"
+                },
+                "quantity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Pieces per packing unit (one reel, tray, tube or bag) for this code, as the manufacturer states it."
+                },
+                "package": {
+                    "type": "string",
+                    "description": "The manufacturer's package name for this code (e.g. 'PG-TO263-3'), when the manufacturer lists one per code."
+                },
+                "status": {
+                    "$ref": "#/$defs/manufacturerInfo/properties/status",
+                    "description": "Production status of this code as the manufacturer lists it; may differ from the part's (a discontinued reel size of a part still in production)."
+                }
+            }
+        },
+        "packingKind": {
+            "title": "packingKind",
+            "description": "How the pieces of one orderable code are delivered, as the manufacturer names it. Cut tape is not a value: it is a distributor service, not a manufacturer code.",
+            "type": "string",
+            "enum": [
+                "tape-and-reel",
+                "ammo-pack",
+                "tray",
+                "tube",
+                "bulk"
             ]
         },
         "resultOrigin": {

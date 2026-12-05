@@ -510,3 +510,33 @@ in `TAS/data/filters.ndjson` (`{"filter": {...}}`) and `TAS/data/rf.ndjson` (`{"
 RF filters were drafted under FAS and moved to RFAS the same day (Alf, 2026-11-29): FAS is
 the EMI-filter module (the IEC 60939 world), RFAS the RF module. Boundaries: baluns are MAS (subtype `balun`, RFC 0022), LEDs are SAS (`led` device), simple
 feedthrough capacitors stay CAS and filtered connectors stay CONAS.
+
+## Orderable codes (proposal 2026-12-05, not landed)
+
+`manufacturerInfo.orderableCodes[]` lists every orderable code the manufacturer prints for the
+part besides `reference`: TI's orderable part numbers under a generic part number, Infineon's
+ordering codes under a product name, reel and tray variants. One record per part, many codes:
+a code is not a second part, so it never gets its own row, and a code whose data differ from the
+record's is a different part and gets its own record.
+
+```json
+"orderableCodes": [
+    {"code": "AIDK16S65C5ATMA1", "package": "PG-TO263-2", "status": "obsolete"},
+    {"code": "UCC21520DWR"}
+]
+```
+
+| key | | meaning |
+|---|---|---|
+| `code` | required | exactly as the manufacturer prints it (case, `-`, `/`, spaces kept) |
+| `packing` | optional | `packingKind`: `tape-and-reel`, `ammo-pack`, `tray`, `tube`, `bulk` |
+| `quantity` | optional | pieces per packing unit, as stated for this code |
+| `package` | optional | the manufacturer's package name for this code |
+| `status` | optional | the code's own status (`manufacturerInfo.status` enum) |
+
+Only `code` is required; the others are written when the manufacturer states them for that
+code, never read off letters in the code. Evidence goes in the record's `provenance[]` with
+`fields: ["manufacturerInfo.orderableCodes"]`, as for `substitutesInfo`. The defs live in
+`PEAS/schemas/utils.json` (`orderableCode`, `packingKind`); every family's closed
+`manufacturerInfo` wires the property next to `orderCode`, and MAS inherits it through its
+`allOf`. `orderCode` (one string) is unchanged.

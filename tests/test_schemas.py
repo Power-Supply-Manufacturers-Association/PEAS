@@ -113,7 +113,33 @@ BEHAVIORAL_NATURES = [
     {"nature": "coupledInductors",
      "inductanceMatrix": [[1e-7, 2e-8], [2e-8, 5e-8]],
      "seriesResistance": [1e-3, 1e-3]},
+    {"nature": "piecewiseLinearCharge",
+     "points": [{"voltage": -0.9, "charge": -5.5e-8},
+                {"voltage": 0.0, "charge": 0.0},
+                {"voltage": 400.0, "charge": 6.52e-7}]},
 ]
+
+PWL_CHARGE_INVALID = {
+    "one_breakpoint": {"nature": "piecewiseLinearCharge",
+                       "points": [{"voltage": 0.0, "charge": 0.0}]},
+    "no_points": {"nature": "piecewiseLinearCharge"},
+    "point_missing_charge": {"nature": "piecewiseLinearCharge",
+                             "points": [{"voltage": 0.0}, {"voltage": 1.0, "charge": 1e-9}]},
+    "point_extra_key": {"nature": "piecewiseLinearCharge",
+                        "points": [{"voltage": 0.0, "charge": 0.0, "capacitance": 1e-9},
+                                   {"voltage": 1.0, "charge": 1e-9}]},
+    "expression_mixed_in": {"nature": "piecewiseLinearCharge", "expression": "1e-9*v",
+                            "points": [{"voltage": 0.0, "charge": 0.0},
+                                       {"voltage": 1.0, "charge": 1e-9}]},
+}
+
+
+@pytest.mark.parametrize("name", sorted(PWL_CHARGE_INVALID))
+def test_piecewise_linear_charge_invalid_rejected(peas, name):
+    # D9: the structured Q(v) table is closed and needs at least two breakpoints.
+    doc = {"inputs": {"designRequirements": {"name": "x"}},
+           "behavioral": PWL_CHARGE_INVALID[name]}
+    assert not valid(peas, doc)
 
 
 @pytest.mark.parametrize("beh", BEHAVIORAL_NATURES, ids=lambda b: b["nature"])

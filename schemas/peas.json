@@ -311,7 +311,7 @@
             ]
         },
         {
-            "description": "Behavioral (mathematical model) component — an element whose constitutive relation is expressed as an analytic formula, a parametric Chan saturable-core model, or a coupled-inductor inductance matrix. Simulator-agnostic: CiasCircuitConverter generates the correct syntax for each target (ngspice B-element with ddt(), LTspice FLux=/Q= or Hc/Bs/…, L/K inductor-coupling cards, Verilog-A contribution statement).",
+            "description": "Behavioral (mathematical model) component — an element whose constitutive relation is expressed as an analytic formula, a piecewise-linear charge table, a parametric Chan saturable-core model, or a coupled-inductor inductance matrix. Simulator-agnostic: CiasCircuitConverter generates the correct syntax for each target (ngspice B-element with ddt(), LTspice FLux=/Q= or Hc/Bs/…, L/K inductor-coupling cards, Verilog-A contribution statement).",
             "properties": {
                 "behavioral": {
                     "$ref": "#/$defs/behavioral"
@@ -710,7 +710,7 @@
         },
         "behavioral": {
             "title": "Behavioral",
-            "description": "An element whose constitutive relation is given analytically. Most natures are two-terminal (expression-based flux linkage Ψ(i) or charge Q(v,i), the parametric Chan saturable-core model); 'controlled'/'source'/'switch'/'frequencyResponse' name their own pins explicitly, and 'coupledInductors' is the one 2N-terminal nature (N windings, matrix-defined). Variables in expressions are fixed by convention: i = port current [A], v = branch voltage [V], temp = temperature [°C], time = simulation time [s]; standard math functions (exp, abs, sqrt, sin, cos, atan, log) are valid. time maps to LTspice/ngspice `time` and Verilog-A $abstime; it enables soft-start ramps and bespoke stimuli without dedicated natures.",
+            "description": "An element whose constitutive relation is given analytically. Most natures are two-terminal (expression-based flux linkage Ψ(i) or charge Q(v,i), 'piecewiseLinearCharge' (a breakpoint table Q(v)), the parametric Chan saturable-core model); 'controlled'/'source'/'switch'/'frequencyResponse' name their own pins explicitly, and 'coupledInductors' is the one 2N-terminal nature (N windings, matrix-defined). Variables in expressions are fixed by convention: i = port current [A], v = branch voltage [V], temp = temperature [°C], time = simulation time [s]; standard math functions (exp, abs, sqrt, sin, cos, atan, log) are valid. time maps to LTspice/ngspice `time` and Verilog-A $abstime; it enables soft-start ramps and bespoke stimuli without dedicated natures.",
             "oneOf": [
                 {
                     "description": "Expression-based constitutive relation. nature='flux' defines Ψ(i)=expression [V·s]; nature='charge' defines Q(v,i)=expression [C]. CiasCircuitConverter emits: LTspice→FLux=/Q= with x=i or x=v; ngspice→B-element with V=ddt(expr(I(Vsense))) or I=ddt(expr(V(a,b))); Verilog-A→Phi(br)<+expr or Q(br)<+expr.",
@@ -733,6 +733,44 @@
                             "type": "string",
                             "minLength": 1,
                             "description": "Analytic expression using i (this component's own port current [A]), v (its branch voltage [V]), i(<designator>) (the branch current of a sibling 'source' component in the same brick — e.g. a shared port-current sense), and standard math functions. E.g. '1e-9*i*(12.897*exp(-0.04309*abs(i))+119.58*exp(-0.8347*abs(i)))'."
+                        }
+                    }
+                },
+                {
+                    "description": "Piecewise-linear charge capacitor: Q(v) given by breakpoints and linear between them, so the capacitance is constant on each segment (C = dQ/dv) and changes only at a breakpoint. Two-terminal, pins '1' and '2'; v = V(1) - V(2); Q is the charge on pin 1. Structured, so no consumer parses expression text. Used for nonlinear device capacitances, e.g. a MOSFET output capacitance lowered from SAS curves.cossVsVds (the C(v)-to-Q(v) integration rule belongs to that lowering). Q(v) is defined only on [first voltage, last voltage]: a circuit solver MUST refuse a solution that leaves that range (never extrapolate or clamp); an emitter for a simulator that cannot refuse states the range in the deck so the result can be checked against it. Voltages strictly ascending and charges non-decreasing (C >= 0): consumers validate both and throw on violation (a schema cannot compare array items). CiasCircuitConverter emits: LTspice -> C<name> n1 n2 Q=table(x, v1,q1, ...); ngspice -> a 0 V series sense plus B-element I=ddt(pwl(V(n1,n2), v1,q1, ...)), as for nature 'charge'.",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "nature",
+                        "points"
+                    ],
+                    "properties": {
+                        "nature": {
+                            "type": "string",
+                            "const": "piecewiseLinearCharge"
+                        },
+                        "points": {
+                            "type": "array",
+                            "minItems": 2,
+                            "description": "Breakpoints (voltage, charge), ascending in voltage.",
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "voltage",
+                                    "charge"
+                                ],
+                                "properties": {
+                                    "voltage": {
+                                        "type": "number",
+                                        "description": "Branch voltage v = V(1) - V(2) at this breakpoint [V]."
+                                    },
+                                    "charge": {
+                                        "type": "number",
+                                        "description": "Charge Q(v) at this breakpoint [C], on one common reference for all points (only differences enter the circuit)."
+                                    }
+                                }
+                            }
                         }
                     }
                 },

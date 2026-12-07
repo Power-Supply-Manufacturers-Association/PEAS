@@ -511,7 +511,7 @@ RF filters were drafted under FAS and moved to RFAS the same day (Alf, 2026-11-2
 the EMI-filter module (the IEC 60939 world), RFAS the RF module. Boundaries: baluns are MAS (subtype `balun`, RFC 0022), LEDs are SAS (`led` device), simple
 feedthrough capacitors stay CAS and filtered connectors stay CONAS.
 
-## Distributor price breaks (proposal 2026-12-07, not landed)
+## Distributor price breaks
 
 `distributorInfo.priceBreaks[]` lists the quantity tiers a distributor (or the manufacturer,
 when `name` is the manufacturer) quotes for the part: the unit price that applies from
@@ -571,7 +571,7 @@ code, never read off letters in the code. Evidence goes in the record's `provena
 `manufacturerInfo` wires the property next to `orderCode`, and MAS inherits it through its
 `allOf`. `orderCode` (one string) is unchanged.
 
-## Curve families (proposal 2026-12-07, not landed)
+## Curve families
 
 A datasheet often plots one characteristic at several conditions: V_F(I_F) at Tj = 25, 125
 and 175 degC, R_DS(on)(I_D) at V_GS = 4.5 and 10 V, Z_th at several duty cycles. A curve slot

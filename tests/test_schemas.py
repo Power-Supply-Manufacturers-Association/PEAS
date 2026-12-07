@@ -436,6 +436,30 @@ def test_distributor_price_breaks_not_empty(registry):
     assert not valid(_distributor_info(registry), {"name": "Mouser", "priceBreaks": []})
 
 
+# PEAS-RFC 0005 (accepted 2026-12-07): provenance source 'convention'.
+def _provenance(registry):
+    return Draft202012Validator({"$ref": "https://psma.com/peas/utils.json#/$defs/provenance"}, registry=registry)
+
+
+def test_provenance_source_convention_accepted(registry):
+    entry = {"source": "convention",
+             "derivation": "room-temperature convention: 25 °C ambient, the documents state no test ambient",
+             "fields": ["tas.inputs.operatingPoints.ambientTemperature"]}
+    assert valid(_provenance(registry), [entry])
+
+
+def test_provenance_source_convention_is_described():
+    d = json.loads((REPO / "schemas/utils.json").read_text())["$defs"]["provenance"]
+    src = d["items"]["properties"]["source"]
+    assert "convention" in src["enum"]
+    assert "'convention'" in src["description"]
+
+
+@pytest.mark.parametrize("bad", ["Convention", "conventional", "assumed", "default", ""])
+def test_provenance_source_unknown_rejected(registry, bad):
+    assert not valid(_provenance(registry), [{"source": bad, "derivation": "25 °C ambient"}])
+
+
 def test_transmission_line_validates(peas):
     doc = {
         "inputs": {"designRequirements": {}},

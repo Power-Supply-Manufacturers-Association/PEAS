@@ -1486,7 +1486,7 @@
                 "additionalProperties": false,
                 "properties": {
                     "source": {
-                        "description": "Kind of source this data came from. 'derived' marks values COMPUTED from other fields of the same record (never measured, never read from a document) — a derived entry must say how in `derivation`, so a consumer can distinguish vendor fact from arithmetic.",
+                        "description": "Kind of source this data came from. 'derived' marks values COMPUTED from other fields of the same record (never measured, never read from a document) — a derived entry must say how in `derivation`, so a consumer can distinguish vendor fact from arithmetic. 'convention' marks a value that no document of the record states and that was fixed by an agreed convention of the data set (for example a 25 °C room-temperature ambient); such an entry must name the convention in `derivation` and the fields it fills in `fields`. It is neither measured, nor read from a document, nor computed from other fields.",
                         "type": "string",
                         "enum": [
                             "manufacturerDatasheet",
@@ -1496,7 +1496,8 @@
                             "librarianEnrichment",
                             "scrape",
                             "manual",
-                            "derived"
+                            "derived",
+                            "convention"
                         ]
                     },
                     "verification": {
@@ -1527,7 +1528,7 @@
                         "type": "string"
                     },
                     "derivation": {
-                        "description": "For source='derived': the rule the value follows, as a short phrase (e.g. 'contact array from pitch, positions and rows', 'IPC-7351B nominal land pattern for the case code'). No field paths, scripts, tools, ticket numbers or reasoning.",
+                        "description": "For source='derived': the rule the value follows, as a short phrase (e.g. 'contact array from pitch, positions and rows', 'IPC-7351B nominal land pattern for the case code'). For source='convention': the convention applied, as a short phrase (e.g. 'room-temperature convention: 25 °C ambient, the documents state no test ambient'). No field paths, scripts, tools, ticket numbers or reasoning.",
                         "type": "string"
                     },
                     "retracted": {

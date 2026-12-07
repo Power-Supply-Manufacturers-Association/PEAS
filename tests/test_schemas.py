@@ -117,7 +117,65 @@ BEHAVIORAL_NATURES = [
      "points": [{"voltage": -0.9, "charge": -5.5e-8},
                 {"voltage": 0.0, "charge": 0.0},
                 {"voltage": 400.0, "charge": 6.52e-7}]},
+    {"nature": "piecewiseLinearDiode", "thresholdVoltage": 0.72, "slopeResistance": 0.012,
+     "offState": {"kind": "open"}},
+    {"nature": "piecewiseLinearDiode", "thresholdVoltage": 0.72, "slopeResistance": 0.012,
+     "offState": {"kind": "parallelConductance", "conductance": 1e-9}},
+    {"nature": "piecewiseLinearDiode", "thresholdVoltage": 0.0, "slopeResistance": 0.012,
+     "offState": {"kind": "open"}},
 ]
+
+
+def _behavioral_id(beh):
+    if beh["nature"] == "piecewiseLinearDiode":
+        return f"piecewiseLinearDiode-{beh['offState']['kind']}-vf{beh['thresholdVoltage']}"
+    return beh["nature"]
+
+
+def _pwl_diode(**overrides):
+    beh = {"nature": "piecewiseLinearDiode", "thresholdVoltage": 0.72, "slopeResistance": 0.012,
+           "offState": {"kind": "open"}}
+    for key, value in overrides.items():
+        if value is None:
+            del beh[key]
+        else:
+            beh[key] = value
+    return beh
+
+
+PWL_DIODE_INVALID = {
+    "missing_nature": _pwl_diode(nature=None),
+    "missing_threshold_voltage": _pwl_diode(thresholdVoltage=None),
+    "missing_slope_resistance": _pwl_diode(slopeResistance=None),
+    "missing_off_state": _pwl_diode(offState=None),
+    "slope_resistance_zero": _pwl_diode(slopeResistance=0.0),
+    "slope_resistance_negative": _pwl_diode(slopeResistance=-0.012),
+    "threshold_voltage_negative": _pwl_diode(thresholdVoltage=-0.1),
+    "threshold_voltage_string": _pwl_diode(thresholdVoltage="0.72"),
+    "forward_voltage_instead_of_threshold": {**_pwl_diode(thresholdVoltage=None), "forwardVoltage": 0.72},
+    "extra_key": _pwl_diode(reverseRecoveryCharge=1e-9),
+    "expression_mixed_in": _pwl_diode(expression="v"),
+    "points_mixed_in": _pwl_diode(points=[{"voltage": 0.0, "charge": 0.0},
+                                          {"voltage": 1.0, "charge": 1e-9}]),
+    "open_with_conductance": _pwl_diode(offState={"kind": "open", "conductance": 1e-9}),
+    "parallel_conductance_without_conductance": _pwl_diode(offState={"kind": "parallelConductance"}),
+    "parallel_conductance_zero": _pwl_diode(offState={"kind": "parallelConductance", "conductance": 0.0}),
+    "parallel_conductance_negative": _pwl_diode(offState={"kind": "parallelConductance", "conductance": -1e-9}),
+    "off_state_unknown_kind": _pwl_diode(offState={"kind": "resistive", "conductance": 1e-9}),
+    "off_state_missing_kind": _pwl_diode(offState={"conductance": 1e-9}),
+    "off_state_empty": _pwl_diode(offState={}),
+    "off_state_as_string":_pwl_diode(offState="open"),
+    "diode_fields_under_pwl_charge": _pwl_diode(nature="piecewiseLinearCharge"),
+}
+
+
+@pytest.mark.parametrize("name", sorted(PWL_DIODE_INVALID))
+def test_piecewise_linear_diode_invalid_rejected(peas, name):
+    # S10: the (Vf, Rd) diode is closed, needs all four fields, Rd > 0, Vf >= 0, and an
+    # explicit offState ('open', or 'parallelConductance' with G > 0).
+    doc = {"inputs": {"designRequirements": {"name": "x"}},
+           "behavioral": PWL_DIODE_INVALID[name]}
+    assert not valid(peas, doc)
 
 PWL_CHARGE_INVALID = {
     "one_breakpoint": {"nature": "piecewiseLinearCharge",
@@ -142,7 +200,7 @@ def test_piecewise_linear_charge_invalid_rejected(peas, name):
     assert not valid(peas, doc)
 
 
-@pytest.mark.parametrize("beh", BEHAVIORAL_NATURES, ids=lambda b: b["nature"])
+@pytest.mark.parametrize("beh", BEHAVIORAL_NATURES, ids=_behavioral_id)
 def test_behavioral_validates(peas, beh):
     # H2 regression: behavioral docs validate on their own DR branch, not via a CONAS accident.
     doc = {"inputs": {"designRequirements": {"name": "x"}}, "behavioral": beh}

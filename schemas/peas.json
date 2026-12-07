@@ -311,7 +311,7 @@
             ]
         },
         {
-            "description": "Behavioral (mathematical model) component — an element whose constitutive relation is expressed as an analytic formula, a piecewise-linear charge table, a parametric Chan saturable-core model, or a coupled-inductor inductance matrix. Simulator-agnostic: CiasCircuitConverter generates the correct syntax for each target (ngspice B-element with ddt(), LTspice FLux=/Q= or Hc/Bs/…, L/K inductor-coupling cards, Verilog-A contribution statement).",
+            "description": "Behavioral (mathematical model) component — an element whose constitutive relation is expressed as an analytic formula, a piecewise-linear charge table, a piecewise-linear (threshold voltage + slope resistance) diode, a parametric Chan saturable-core model, or a coupled-inductor inductance matrix. Simulator-agnostic: CiasCircuitConverter generates the correct syntax for each target (ngspice B-element with ddt(), LTspice FLux=/Q= or Hc/Bs/…, L/K inductor-coupling cards, Verilog-A contribution statement).",
             "properties": {
                 "behavioral": {
                     "$ref": "#/$defs/behavioral"
@@ -710,7 +710,7 @@
         },
         "behavioral": {
             "title": "Behavioral",
-            "description": "An element whose constitutive relation is given analytically. Most natures are two-terminal (expression-based flux linkage Ψ(i) or charge Q(v,i), 'piecewiseLinearCharge' (a breakpoint table Q(v)), the parametric Chan saturable-core model); 'controlled'/'source'/'switch'/'frequencyResponse' name their own pins explicitly, and 'coupledInductors' is the one 2N-terminal nature (N windings, matrix-defined). Variables in expressions are fixed by convention: i = port current [A], v = branch voltage [V], temp = temperature [°C], time = simulation time [s]; standard math functions (exp, abs, sqrt, sin, cos, atan, log) are valid. time maps to LTspice/ngspice `time` and Verilog-A $abstime; it enables soft-start ramps and bespoke stimuli without dedicated natures.",
+            "description": "An element whose constitutive relation is given analytically. Most natures are two-terminal (expression-based flux linkage Ψ(i) or charge Q(v,i), 'piecewiseLinearCharge' (a breakpoint table Q(v)), 'piecewiseLinearDiode' (threshold voltage + slope resistance, pins 'anode'/'cathode'), the parametric Chan saturable-core model); 'controlled'/'source'/'switch'/'frequencyResponse' name their own pins explicitly, and 'coupledInductors' is the one 2N-terminal nature (N windings, matrix-defined). Variables in expressions are fixed by convention: i = port current [A], v = branch voltage [V], temp = temperature [°C], time = simulation time [s]; standard math functions (exp, abs, sqrt, sin, cos, atan, log) are valid. time maps to LTspice/ngspice `time` and Verilog-A $abstime; it enables soft-start ramps and bespoke stimuli without dedicated natures.",
             "oneOf": [
                 {
                     "description": "Expression-based constitutive relation. nature='flux' defines Ψ(i)=expression [V·s]; nature='charge' defines Q(v,i)=expression [C]. CiasCircuitConverter emits: LTspice→FLux=/Q= with x=i or x=v; ngspice→B-element with V=ddt(expr(I(Vsense))) or I=ddt(expr(V(a,b))); Verilog-A→Phi(br)<+expr or Q(br)<+expr.",
@@ -771,6 +771,72 @@
                                     }
                                 }
                             }
+                        }
+                    }
+                },
+                {
+                    "description": "Piecewise-linear diode: an ideal rectifier in series with a threshold voltage and a slope resistance, the (Vf, Rd) diode model. Two-terminal, pins 'anode' and 'cathode'; v = V(anode) - V(cathode); i is the current entering the anode. Conduction branch: i_d = (v - thresholdVoltage) / slopeResistance for v > thresholdVoltage, else 0; the characteristic is continuous, so the branch turns on at v = thresholdVoltage and off at i_d = 0, which is the same instant. offState states the off behaviour explicitly (no default): 'open' (no current while off) or 'parallelConductance' (a conductance G across the pins in both states). So i(v) = G*v + max(0, v - thresholdVoltage) / slopeResistance (G = 0 for 'open'): continuous, non-decreasing, piecewise linear with one breakpoint. The atom has no reverse breakdown, no junction capacitance and no reverse recovery (separate atoms or separate models), and holds at one temperature (the lowering's choice). How the parameters were obtained (fitted current range, residual) is lowering metadata, not part of the atom. Used for discrete diodes and MOSFET body diodes lowered from SAS forward curves. CiasCircuitConverter emits, identically for ngspice and LTspice: B<name> <anode> <cathode> I=[G*V(<anode>,<cathode>)+]max(V(<anode>,<cathode>)-<thresholdVoltage>,0)/<slopeResistance>, the G term only for 'parallelConductance'.",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "nature",
+                        "thresholdVoltage",
+                        "slopeResistance",
+                        "offState"
+                    ],
+                    "properties": {
+                        "nature": {
+                            "type": "string",
+                            "const": "piecewiseLinearDiode"
+                        },
+                        "thresholdVoltage": {
+                            "type": "number",
+                            "minimum": 0,
+                            "description": "Vf [V]: the voltage v at which the conduction branch starts to conduct, the intercept of the straight-line forward characteristic (IEC 60747 threshold voltage V(T0)). Not a datasheet forward voltage at a test current."
+                        },
+                        "slopeResistance": {
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "description": "Rd [Ohm]: slope of the conducting forward characteristic, dv/di_d (IEC 60747 slope resistance r_T)."
+                        },
+                        "offState": {
+                            "description": "What the diode conducts while its conduction branch is off. Stated by the producer; there is no default.",
+                            "oneOf": [
+                                {
+                                    "title": "openOffState",
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "required": [
+                                        "kind"
+                                    ],
+                                    "properties": {
+                                        "kind": {
+                                            "const": "open",
+                                            "description": "No current while off: the conduction branch is removed (i = 0 for v <= thresholdVoltage)."
+                                        }
+                                    }
+                                },
+                                {
+                                    "title": "parallelConductanceOffState",
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "required": [
+                                        "kind",
+                                        "conductance"
+                                    ],
+                                    "properties": {
+                                        "kind": {
+                                            "const": "parallelConductance",
+                                            "description": "A linear conductance across anode-cathode, present in both states, so i = conductance * v while off."
+                                        },
+                                        "conductance": {
+                                            "type": "number",
+                                            "exclusiveMinimum": 0,
+                                            "description": "G [S]."
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     }
                 },

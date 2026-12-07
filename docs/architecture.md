@@ -541,7 +541,7 @@ The tier's upper bound is the next entry's `quantity`; it is not stored. The def
 `priceBreak` in `PEAS/schemas/utils.json`; every family reaches it through the one
 `distributorInfo` def, so no module schema changes.
 
-## Orderable codes (proposal 2026-12-05, not landed)
+## Orderable codes
 
 `manufacturerInfo.orderableCodes[]` lists every orderable code the manufacturer prints for the
 part besides `reference`: TI's orderable part numbers under a generic part number, Infineon's

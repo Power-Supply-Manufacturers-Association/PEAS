@@ -636,3 +636,33 @@ def test_provenance_accepts_digitized_from_graph(registry):
              "verificationDate": "2026-11-03"}
     assert not list(v.iter_errors([entry]))
     assert list(v.iter_errors([dict(entry, verification="digitisedFromGraph")]))
+
+
+# --- curve families and quantity price breaks (proposal 2026-12-07) ----------------------
+
+def _utils_def(registry, name):
+    return Draft202012Validator({"$ref": f"https://psma.com/peas/utils.json#/$defs/{name}"}, registry=registry)
+
+
+_VF = {"xLabel": "Forward current [A]", "xData": [1, 10], "yLabel": "Forward voltage [V]", "yData": [1.0, 1.3]}
+
+
+def test_curve_slot_takes_a_single_curve_or_a_family(registry):
+    v = _utils_def(registry, "curveOrFamily")
+    assert valid(v, _VF)
+    assert valid(v, {**_VF, "conditions": {"temperature": 25}})
+    assert valid(v, [{**_VF, "conditions": {"temperature": 25}},
+                     {**_VF, "yData": [0.8, 1.6], "conditions": {"temperature": 175}}])
+
+
+@pytest.mark.parametrize("family", [
+    [],                                                           # empty
+    [{**_VF, "conditions": {"temperature": 25}}],                 # one member: write the single curve
+    [_VF, {**_VF, "conditions": {"temperature": 175}}],           # a member without conditions
+    [{**_VF, "conditions": {}}, {**_VF, "conditions": {"temperature": 175}}],   # empty conditions
+    [{**_VF, "conditions": {"temperature": 25}}] * 2,             # identical members
+    [{**_VF, "conditions": {"temperature": 25}, "tj": 25},
+     {**_VF, "conditions": {"temperature": 175}}],                # member stays closed
+])
+def test_curve_family_rejects(registry, family):
+    assert not valid(_utils_def(registry, "curveOrFamily"), family)

@@ -540,3 +540,18 @@ code, never read off letters in the code. Evidence goes in the record's `provena
 `PEAS/schemas/utils.json` (`orderableCode`, `packingKind`); every family's closed
 `manufacturerInfo` wires the property next to `orderCode`, and MAS inherits it through its
 `allOf`. `orderCode` (one string) is unchanged.
+
+## Curve families (proposal 2026-12-07, not landed)
+
+A datasheet often plots one characteristic at several conditions: V_F(I_F) at Tj = 25, 125
+and 175 degC, R_DS(on)(I_D) at V_GS = 4.5 and 10 V, Z_th at several duty cycles. A curve slot
+of type `curveOrFamily` holds either one `curve` (the shape every slot had before) or a
+`curveFamily`: an array of two or more `conditionedCurve`s, each a `curve` whose `conditions`
+is required and non-empty. The two branches differ by JSON type, so the `oneOf` cannot
+misclassify. Members must state different condition values; JSON Schema cannot compare
+members, so the ingest gate checks it (`uniqueItems` only rejects exact copies). One curve
+stays one `curve`: a one-member family is rejected, so a record has one spelling.
+
+The defs live in `PEAS/schemas/utils.json` (`conditionedCurve`, `curveFamily`,
+`curveOrFamily`); `curve` itself is unchanged. SAS uses `curveOrFamily` for every slot of
+its MOSFET, diode, IGBT and module `curves`; other modules keep `curve` until they need it.

@@ -288,6 +288,45 @@
                 }
             }
         },
+        "conditionedCurve": {
+            "title": "conditionedCurve",
+            "description": "A PEAS curve that states at least one measurement condition: one member of a curveFamily. Same fields as curve; conditions is required and non-empty.",
+            "allOf": [
+                {
+                    "$ref": "#/$defs/curve"
+                }
+            ],
+            "required": [
+                "conditions"
+            ],
+            "properties": {
+                "conditions": {
+                    "minProperties": 1
+                }
+            }
+        },
+        "curveFamily": {
+            "title": "curveFamily",
+            "description": "Two or more curves of one characteristic, one per condition set the datasheet plots (e.g. V_F(I_F) at Tj = 25, 125 and 175 degC; R_DS(on)(I_D) at V_GS = 4.5 and 10 V). Every member states its conditions, and the members differ in the value of at least one condition. JSON Schema cannot compare members, so the ingest gate checks that the condition sets are distinct. A characteristic plotted at one condition set is stored as a single curve, not as a one-member family.",
+            "type": "array",
+            "minItems": 2,
+            "uniqueItems": true,
+            "items": {
+                "$ref": "#/$defs/conditionedCurve"
+            }
+        },
+        "curveOrFamily": {
+            "title": "curveOrFamily",
+            "description": "A curve slot: either one curve (the shape every slot had before 2026-12) or a curveFamily of conditioned curves. The two branches are disjoint by JSON type (object vs array).",
+            "oneOf": [
+                {
+                    "$ref": "#/$defs/curve"
+                },
+                {
+                    "$ref": "#/$defs/curveFamily"
+                }
+            ]
+        },
         "numberArray": {
             "title": "numberArray",
             "type": "array",

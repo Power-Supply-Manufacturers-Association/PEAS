@@ -343,6 +343,41 @@ def test_semiconductor_thermal_stays_closed(registry):
     assert not valid(v, {"storageTemperature": 150})
 
 
+# --- quantity price breaks (proposal 2026-12-07) ------------------------------------------
+
+def _distributor_info(registry):
+    return Draft202012Validator({"$ref": "https://psma.com/peas/utils.json#/$defs/distributorInfo"}, registry=registry)
+
+
+_TIERS = [{"quantity": 1, "unitPrice": 0.598, "currency": "USD"},
+          {"quantity": 100, "unitPrice": 0.46, "currency": "USD"},
+          {"quantity": 250, "unitPrice": 0.339, "currency": "USD"},
+          {"quantity": 1000, "unitPrice": 0.242, "currency": "USD"}]
+
+
+def test_distributor_price_breaks_validate(registry):
+    # TI product page, INA510M05QDBVRQ1 tieredPriceList (retrieved 2026-12-06).
+    v = _distributor_info(registry)
+    assert valid(v, {"name": "Texas Instruments", "reference": "INA510M05QDBVRQ1",
+                     "priceBreaks": _TIERS, "updatedAt": "2026-12-06"})
+
+
+@pytest.mark.parametrize("tier", [
+    {"quantity": 0, "unitPrice": 0.5, "currency": "USD"},
+    {"quantity": 2.5, "unitPrice": 0.5, "currency": "USD"},
+    {"quantity": 10, "unitPrice": -0.5, "currency": "USD"},
+    {"quantity": 10, "unitPrice": 0.5, "currency": "usd"},
+    {"quantity": 10, "unitPrice": 0.5},
+    {"quantity": 10, "unitPrice": 0.5, "currency": "USD", "rangeTo": 99},
+])
+def test_distributor_price_break_rejects(registry, tier):
+    assert not valid(_distributor_info(registry), {"name": "Mouser", "priceBreaks": [tier]})
+
+
+def test_distributor_price_breaks_not_empty(registry):
+    assert not valid(_distributor_info(registry), {"name": "Mouser", "priceBreaks": []})
+
+
 def test_transmission_line_validates(peas):
     doc = {
         "inputs": {"designRequirements": {}},

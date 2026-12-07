@@ -446,10 +446,44 @@
                         "null"
                     ],
                     "description": "Lead time in weeks from this distributor."
+                },
+                "priceBreaks": {
+                    "description": "Quantity price breaks this distributor (or the manufacturer, when name is the manufacturer) quotes for this part: one entry per tier, the unit price that applies from that order quantity up to the next tier's quantity. Dated by updatedAt. cost is unchanged and stays the single headline unit cost.",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/$defs/priceBreak"
+                    }
                 }
             },
             "required": [
                 "name"
+            ],
+            "additionalProperties": false
+        },
+        "priceBreak": {
+            "title": "priceBreak",
+            "description": "One quantity price tier: the unit price that applies when at least `quantity` pieces are ordered (up to the next tier's quantity).",
+            "type": "object",
+            "properties": {
+                "quantity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Order quantity in pieces from which this unit price applies (the tier's lower bound, e.g. 1, 100, 250, 1000)."
+                },
+                "unitPrice": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Price per piece at this tier, in `currency`."
+                },
+                "currency": {
+                    "$ref": "#/$defs/currencyAmount/properties/currency"
+                }
+            },
+            "required": [
+                "quantity",
+                "unitPrice",
+                "currency"
             ],
             "additionalProperties": false
         },

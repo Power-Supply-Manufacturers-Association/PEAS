@@ -511,6 +511,36 @@ RF filters were drafted under FAS and moved to RFAS the same day (Alf, 2026-11-2
 the EMI-filter module (the IEC 60939 world), RFAS the RF module. Boundaries: baluns are MAS (subtype `balun`, RFC 0022), LEDs are SAS (`led` device), simple
 feedthrough capacitors stay CAS and filtered connectors stay CONAS.
 
+## Distributor price breaks (proposal 2026-12-07, not landed)
+
+`distributorInfo.priceBreaks[]` lists the quantity tiers a distributor (or the manufacturer,
+when `name` is the manufacturer) quotes for the part: the unit price that applies from
+`quantity` pieces up to the next tier. `cost` stays the single headline unit cost, `stock` /
+`quantity` the pieces available, `moq` the minimum order; `updatedAt` dates the tiers.
+
+```json
+"distributorsInfo": [
+    {"name": "Texas Instruments", "reference": "INA510M05QDBVRQ1",
+     "link": "https://www.ti.com/product/INA510-Q1",
+     "priceBreaks": [
+         {"quantity": 1,    "unitPrice": 0.598, "currency": "USD"},
+         {"quantity": 100,  "unitPrice": 0.46,  "currency": "USD"},
+         {"quantity": 250,  "unitPrice": 0.339, "currency": "USD"},
+         {"quantity": 1000, "unitPrice": 0.242, "currency": "USD"}],
+     "updatedAt": "2026-12-06"}
+]
+```
+
+| key | | meaning |
+|---|---|---|
+| `quantity` | required | integer >= 1, the tier's lower bound in pieces |
+| `unitPrice` | required | number >= 0, price per piece at this tier |
+| `currency` | required | ISO 4217 code, the same `^[A-Z]{3}$` rule as `currencyAmount.currency` (it `$ref`s it) |
+
+The tier's upper bound is the next entry's `quantity`; it is not stored. The def is
+`priceBreak` in `PEAS/schemas/utils.json`; every family reaches it through the one
+`distributorInfo` def, so no module schema changes.
+
 ## Orderable codes (proposal 2026-12-05, not landed)
 
 `manufacturerInfo.orderableCodes[]` lists every orderable code the manufacturer prints for the

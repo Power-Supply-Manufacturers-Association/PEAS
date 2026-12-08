@@ -311,7 +311,7 @@
             ]
         },
         {
-            "description": "Behavioral (mathematical model) component — an element whose constitutive relation is expressed as an analytic formula, a piecewise-linear charge table, a piecewise-linear (threshold voltage + slope resistance) diode, a parametric Chan saturable-core model, or a coupled-inductor inductance matrix. Simulator-agnostic: CiasCircuitConverter generates the correct syntax for each target (ngspice B-element with ddt(), LTspice FLux=/Q= or Hc/Bs/…, L/K inductor-coupling cards, Verilog-A contribution statement).",
+            "description": "Behavioral (mathematical model) component — an element whose constitutive relation is expressed as an analytic formula, a piecewise-linear charge table, a piecewise-linear capacitance table, a piecewise-linear (threshold voltage + slope resistance) diode, a parametric Chan saturable-core model, or a coupled-inductor inductance matrix. Simulator-agnostic: CiasCircuitConverter generates the correct syntax for each target (ngspice B-element with ddt(), LTspice FLux=/Q= or Hc/Bs/…, L/K inductor-coupling cards, Verilog-A contribution statement).",
             "properties": {
                 "behavioral": {
                     "$ref": "#/$defs/behavioral"
@@ -710,7 +710,7 @@
         },
         "behavioral": {
             "title": "Behavioral",
-            "description": "An element whose constitutive relation is given analytically. Most natures are two-terminal (expression-based flux linkage Ψ(i) or charge Q(v,i), 'piecewiseLinearCharge' (a breakpoint table Q(v)), 'piecewiseLinearDiode' (threshold voltage + slope resistance, pins 'anode'/'cathode'), the parametric Chan saturable-core model); 'controlled'/'source'/'switch'/'frequencyResponse' name their own pins explicitly, and 'coupledInductors' is the one 2N-terminal nature (N windings, matrix-defined). Variables in expressions are fixed by convention: i = port current [A], v = branch voltage [V], temp = temperature [°C], time = simulation time [s]; standard math functions (exp, abs, sqrt, sin, cos, atan, log) are valid. time maps to LTspice/ngspice `time` and Verilog-A $abstime; it enables soft-start ramps and bespoke stimuli without dedicated natures.",
+            "description": "An element whose constitutive relation is given analytically. Most natures are two-terminal (expression-based flux linkage Ψ(i) or charge Q(v,i), 'piecewiseLinearCharge' (a breakpoint table Q(v)), 'piecewiseLinearCapacitance' (a breakpoint table C(v), linear between points), 'piecewiseLinearDiode' (threshold voltage + slope resistance, pins 'anode'/'cathode'), the parametric Chan saturable-core model); 'controlled'/'source'/'switch'/'frequencyResponse' name their own pins explicitly, and 'coupledInductors' is the one 2N-terminal nature (N windings, matrix-defined). Variables in expressions are fixed by convention: i = port current [A], v = branch voltage [V], temp = temperature [°C], time = simulation time [s]; standard math functions (exp, abs, sqrt, sin, cos, atan, log) are valid. time maps to LTspice/ngspice `time` and Verilog-A $abstime; it enables soft-start ramps and bespoke stimuli without dedicated natures.",
             "oneOf": [
                 {
                     "description": "Expression-based constitutive relation. nature='flux' defines Ψ(i)=expression [V·s]; nature='charge' defines Q(v,i)=expression [C]. CiasCircuitConverter emits: LTspice→FLux=/Q= with x=i or x=v; ngspice→B-element with V=ddt(expr(I(Vsense))) or I=ddt(expr(V(a,b))); Verilog-A→Phi(br)<+expr or Q(br)<+expr.",
@@ -768,6 +768,45 @@
                                     "charge": {
                                         "type": "number",
                                         "description": "Charge Q(v) at this breakpoint [C], on one common reference for all points (only differences enter the circuit)."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "description": "Piecewise-linear capacitance: C(v) given at breakpoints and linear between them, so C is continuous and passes through every breakpoint, and Q(v) = integral of C dv is quadratic on each segment (charge differences between breakpoints are exactly the trapezoid of the breakpoint capacitances). Two-terminal, pins '1' and '2'; v = V(1) - V(2); Q is the charge on pin 1. Used for nonlinear device capacitances measured as C(v), e.g. a MOSFET output capacitance lowered from SAS curves.cossVsVds. Defined only on [first voltage, last voltage]: a circuit solver MUST refuse a solution that leaves that range (never extrapolate or clamp); an emitter for a simulator that cannot refuse states the range in the deck. Voltages strictly ascending and every capacitance > 0: consumers validate both and throw on violation. CiasCircuitConverter emits: ngspice -> the aux-node implicit capacitor of piecewiseLinearCharge with Q(v) written as C1*(v-v1) + sum_k (s_k - s_k-1)/2 * uramp(v-v_k)^2 (s_k = segment slope of C); LTspice -> C<name> n1 n2 Q=<same expression in x>.",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "nature",
+                        "points"
+                    ],
+                    "properties": {
+                        "nature": {
+                            "type": "string",
+                            "const": "piecewiseLinearCapacitance"
+                        },
+                        "points": {
+                            "type": "array",
+                            "minItems": 2,
+                            "description": "Breakpoints (voltage, capacitance), ascending in voltage.",
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "voltage",
+                                    "capacitance"
+                                ],
+                                "properties": {
+                                    "voltage": {
+                                        "type": "number",
+                                        "description": "Branch voltage v = V(1) - V(2) at this breakpoint [V]."
+                                    },
+                                    "capacitance": {
+                                        "type": "number",
+                                        "exclusiveMinimum": 0,
+                                        "description": "Small-signal capacitance dQ/dv at this breakpoint [F]."
                                     }
                                 }
                             }

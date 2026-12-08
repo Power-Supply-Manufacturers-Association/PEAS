@@ -117,6 +117,12 @@ BEHAVIORAL_NATURES = [
      "points": [{"voltage": -0.9, "charge": -5.5e-8},
                 {"voltage": 0.0, "charge": 0.0},
                 {"voltage": 400.0, "charge": 6.52e-7}]},
+    {"nature": "piecewiseLinearCapacitance",
+     "points": [{"voltage": -1.2, "capacitance": 1.216e-7},
+                {"voltage": 0.105, "capacitance": 1.216e-7},
+                {"voltage": 21.83, "capacitance": 2.1e-8},
+                {"voltage": 22.15, "capacitance": 3.0e-9},
+                {"voltage": 420.5, "capacitance": 2.5e-10}]},
     {"nature": "piecewiseLinearDiode", "thresholdVoltage": 0.72, "slopeResistance": 0.012,
      "offState": {"kind": "open"}},
     {"nature": "piecewiseLinearDiode", "thresholdVoltage": 0.72, "slopeResistance": 0.012,
@@ -197,6 +203,47 @@ def test_piecewise_linear_charge_invalid_rejected(peas, name):
     # D9: the structured Q(v) table is closed and needs at least two breakpoints.
     doc = {"inputs": {"designRequirements": {"name": "x"}},
            "behavioral": PWL_CHARGE_INVALID[name]}
+    assert not valid(peas, doc)
+
+
+def _plcap(points):
+    return {"nature": "piecewiseLinearCapacitance", "points": points}
+
+
+PWL_CAPACITANCE_INVALID = {
+    "one_breakpoint": _plcap([{"voltage": 0.0, "capacitance": 1e-9}]),
+    "empty_points": _plcap([]),
+    "no_points": {"nature": "piecewiseLinearCapacitance"},
+    "capacitance_negative": _plcap([{"voltage": 0.0, "capacitance": -1e-9},
+                                    {"voltage": 1.0, "capacitance": 1e-9}]),
+    "capacitance_zero": _plcap([{"voltage": 0.0, "capacitance": 1e-9},
+                                {"voltage": 1.0, "capacitance": 0.0}]),
+    "capacitance_string": _plcap([{"voltage": 0.0, "capacitance": "1e-9"},
+                                  {"voltage": 1.0, "capacitance": 1e-9}]),
+    "point_missing_capacitance": _plcap([{"voltage": 0.0},
+                                         {"voltage": 1.0, "capacitance": 1e-9}]),
+    "point_missing_voltage": _plcap([{"capacitance": 1e-9},
+                                     {"voltage": 1.0, "capacitance": 1e-9}]),
+    "charge_instead_of_capacitance": _plcap([{"voltage": 0.0, "charge": 0.0},
+                                             {"voltage": 1.0, "charge": 1e-9}]),
+    "point_extra_key": _plcap([{"voltage": 0.0, "capacitance": 1e-9, "charge": 0.0},
+                               {"voltage": 1.0, "capacitance": 1e-9}]),
+    "expression_mixed_in": {**_plcap([{"voltage": 0.0, "capacitance": 1e-9},
+                                      {"voltage": 1.0, "capacitance": 1e-9}]),
+                            "expression": "1e-9*v"},
+    "capacitance_points_under_pwl_charge": {"nature": "piecewiseLinearCharge",
+                                            "points": [{"voltage": 0.0, "capacitance": 1e-9},
+                                                       {"voltage": 1.0, "capacitance": 1e-9}]},
+}
+
+
+@pytest.mark.parametrize("name", sorted(PWL_CAPACITANCE_INVALID))
+def test_piecewise_linear_capacitance_invalid_rejected(peas, name):
+    # The structured C(v) table is closed, needs at least two breakpoints and C > 0 at every
+    # one. Ascending voltages cannot be expressed in JSON Schema (it cannot compare array
+    # items); consumers check that and throw, as for piecewiseLinearCharge.
+    doc = {"inputs": {"designRequirements": {"name": "x"}},
+           "behavioral": PWL_CAPACITANCE_INVALID[name]}
     assert not valid(peas, doc)
 
 

@@ -1486,7 +1486,7 @@
                 "additionalProperties": false,
                 "properties": {
                     "source": {
-                        "description": "Kind of source this data came from. 'derived' marks values COMPUTED from other fields of the same record (never measured, never read from a document) — a derived entry must say how in `derivation`, so a consumer can distinguish vendor fact from arithmetic. 'convention' marks a value that no document of the record states and that was fixed by an agreed convention of the data set (for example a 25 °C room-temperature ambient); such an entry must name the convention in `derivation` and the fields it fills in `fields`. It is neither measured, nor read from a document, nor computed from other fields.",
+                        "description": "Kind of source this data came from. 'derived' marks values COMPUTED from other fields of the same record (never measured, never read from a document) — a derived entry must say how in `derivation`, so a consumer can distinguish vendor fact from arithmetic. 'convention' marks a value that no document of the record states and that was fixed by an agreed convention of the data set (for example a 25 °C room-temperature ambient); such an entry must name the convention in `derivation` and the fields it fills in `fields`. It is neither measured, nor read from a document, nor computed from other fields. 'standard' marks a value read from a published standard or specification that governs the part (a MIL-PRF / MIL-STD specification and its slash sheets, an IEC / EN / UL / JEDEC / AEC standard), not from a maker's document; the entry names the document and clause in `sourceName`, links the official copy in `sourceUrl`, and lists the fields it fills in `fields`.",
                         "type": "string",
                         "enum": [
                             "manufacturerDatasheet",
@@ -1497,7 +1497,8 @@
                             "scrape",
                             "manual",
                             "derived",
-                            "convention"
+                            "convention",
+                            "standard"
                         ]
                     },
                     "verification": {

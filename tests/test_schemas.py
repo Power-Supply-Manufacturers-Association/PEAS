@@ -460,6 +460,27 @@ def test_provenance_source_unknown_rejected(registry, bad):
     assert not valid(_provenance(registry), [{"source": bad, "derivation": "25 °C ambient"}])
 
 
+# PEAS-RFC 0006 (accepted 2026-12-08): provenance source 'standard'.
+def test_provenance_source_standard_accepted(registry):
+    entry = {"source": "standard", "sourceName": "MIL-PRF-55681H 4.8.4a",
+             "sourceUrl": "https://quicksearch.dla.mil/qsDocDetails.aspx?ident_number=29984",
+             "fields": ["electrical.dissipationFactorFrequency"], "verification": "valuesReadFromSource",
+             "verificationDate": "2026-12-08"}
+    assert valid(_provenance(registry), [entry])
+
+
+def test_provenance_source_standard_is_described():
+    d = json.loads((REPO / "schemas/utils.json").read_text())["$defs"]["provenance"]
+    src = d["items"]["properties"]["source"]
+    assert "standard" in src["enum"]
+    assert "'standard'" in src["description"]
+
+
+@pytest.mark.parametrize("bad", ["standards", "Standard", "milSpec", "specification"])
+def test_provenance_source_standard_misspelt_rejected(registry, bad):
+    assert not valid(_provenance(registry), [{"source": bad, "sourceName": "MIL-PRF-55681H"}])
+
+
 def test_transmission_line_validates(peas):
     doc = {
         "inputs": {"designRequirements": {}},

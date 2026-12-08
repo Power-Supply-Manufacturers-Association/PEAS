@@ -354,7 +354,7 @@ came from. Optional and closed, so records without it remain valid. Each entry:
 
 | field | meaning |
 |---|---|
-| `source` | `manufacturerDatasheet` · `manufacturerParametric` · `manufacturerDatabase` · `distributor` · `librarianEnrichment` · `scrape` · `manual` · `derived` (computed from other fields of the same record — never measured) · `convention` (fixed by an agreed convention of the data set where no document of the record states the value, e.g. a 25 °C room-temperature ambient — neither measured, read, nor computed; names the convention in `derivation` and the fields it fills in `fields`) |
+| `source` | `manufacturerDatasheet` · `manufacturerParametric` · `manufacturerDatabase` · `distributor` · `librarianEnrichment` · `scrape` · `manual` · `derived` (computed from other fields of the same record — never measured) · `convention` (fixed by an agreed convention of the data set where no document of the record states the value, e.g. a 25 °C room-temperature ambient — neither measured, read, nor computed; names the convention in `derivation` and the fields it fills in `fields`) · `standard` (read from a published standard or specification that governs the part — MIL-PRF/MIL-STD and slash sheets, IEC/EN/UL/JEDEC/AEC — not from a maker's document; names the document and clause in `sourceName`, links the official copy in `sourceUrl`) |
 | `derivation` | for `source='derived'`: the exact rule and inputs the value was computed from — the assumption record; for `source='convention'`: the convention applied (optional otherwise) |
 | `sourceName` | human-readable source, e.g. `"TI parametric API"`, `"WE - Passive Components.mdb"`, `"DigiKey"` |
 | `sourceUrl` | URL the value came from (optional) |

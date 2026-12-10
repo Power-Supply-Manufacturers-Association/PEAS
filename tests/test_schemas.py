@@ -481,6 +481,33 @@ def test_provenance_source_standard_misspelt_rejected(registry, bad):
     assert not valid(_provenance(registry), [{"source": bad, "sourceName": "MIL-PRF-55681H"}])
 
 
+# PEAS-RFC 0007 (approved 2026-12-10): provenance source 'manufacturerSimulationModel'.
+@pytest.mark.parametrize("method", [
+    "internal ramp-compensation current source read from the subcircuit",
+    "black-box bench: high-side switch I-V swept at VIN 48 V, 25 C; on-resistance from the slope",
+])
+def test_provenance_source_manufacturer_simulation_model_accepted(registry, method):
+    entry = {"source": "manufacturerSimulationModel",
+             "sourceName": "LM5017 PSpice Transient Model",
+             "sourceUrl": "https://www.ti.com/product/LM5017#design-tools-simulation",
+             "verificationMethod": method, "fields": ["integratedSwitches.highSide.onResistance"],
+             "verification": "valuesReadFromSource", "verificationDate": "2026-12-10"}
+    assert valid(_provenance(registry), [entry])
+
+
+def test_provenance_source_manufacturer_simulation_model_is_described():
+    d = json.loads((REPO / "schemas/utils.json").read_text())["$defs"]["provenance"]
+    src = d["items"]["properties"]["source"]
+    assert "manufacturerSimulationModel" in src["enum"]
+    assert "'manufacturerSimulationModel'" in src["description"]
+
+
+@pytest.mark.parametrize("bad", ["manufacturerSimulation", "ManufacturerSimulationModel", "simulationModel",
+                                 "manufacturerSpiceModel", "manufacturer-simulation-model"])
+def test_provenance_source_manufacturer_simulation_model_misspelt_rejected(registry, bad):
+    assert not valid(_provenance(registry), [{"source": bad, "sourceName": "LM5017 PSpice Transient Model"}])
+
+
 def test_transmission_line_validates(peas):
     doc = {
         "inputs": {"designRequirements": {}},

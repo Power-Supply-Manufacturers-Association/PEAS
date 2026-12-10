@@ -354,7 +354,7 @@ came from. Optional and closed, so records without it remain valid. Each entry:
 
 | field | meaning |
 |---|---|
-| `source` | `manufacturerDatasheet` · `manufacturerParametric` · `manufacturerDatabase` · `distributor` · `librarianEnrichment` · `scrape` · `manual` · `derived` (computed from other fields of the same record — never measured) · `convention` (fixed by an agreed convention of the data set where no document of the record states the value, e.g. a 25 °C room-temperature ambient — neither measured, read, nor computed; names the convention in `derivation` and the fields it fills in `fields`) · `standard` (read from a published standard or specification that governs the part — MIL-PRF/MIL-STD and slash sheets, IEC/EN/UL/JEDEC/AEC — not from a maker's document; names the document and clause in `sourceName`, links the official copy in `sourceUrl`) |
+| `source` | `manufacturerDatasheet` · `manufacturerParametric` · `manufacturerDatabase` · `distributor` · `librarianEnrichment` · `scrape` · `manual` · `derived` (computed from other fields of the same record — never measured) · `convention` (fixed by an agreed convention of the data set where no document of the record states the value, e.g. a 25 °C room-temperature ambient — neither measured, read, nor computed; names the convention in `derivation` and the fields it fills in `fields`) · `standard` (read from a published standard or specification that governs the part — MIL-PRF/MIL-STD and slash sheets, IEC/EN/UL/JEDEC/AEC — not from a maker's document; names the document and clause in `sourceName`, links the official copy in `sourceUrl`) · `manufacturerSimulationModel` (read from the manufacturer's own simulation model of the part — a SPICE/PSpice/TINA/SIMPLIS subcircuit the maker publishes — or measured by black-box characterisation of that model when it is encrypted; only for values the datasheet does not print, the datasheet wins on conflict; names the model file and revision in `sourceName`, links the vendor's download page in `sourceUrl`, states the subcircuit element/parameter read or the characterisation bench in `verificationMethod`) |
 | `derivation` | for `source='derived'`: the exact rule and inputs the value was computed from — the assumption record; for `source='convention'`: the convention applied (optional otherwise) |
 | `sourceName` | human-readable source, e.g. `"TI parametric API"`, `"WE - Passive Components.mdb"`, `"DigiKey"` |
 | `sourceUrl` | URL the value came from (optional) |
@@ -364,8 +364,30 @@ came from. Optional and closed, so records without it remain valid. Each entry:
 
 It is a **list**: a record may combine sources (e.g. specs from the datasheet, a rated
 voltage from a distributor, a missing field back-filled by librarian enrichment). The
-canonical definition lives in `PEAS/schemas/utils.json#/$defs/provenance` (mirrored in
-`MAS/schemas/utils.json`, which is self-contained).
+canonical definition lives in `PEAS/schemas/utils.json#/$defs/provenance` (MAS's
+`MAS/schemas/utils.json` aliases it by `$ref`).
+
+Example: two entries citing a manufacturer simulation model, one parameter read from an
+open subcircuit and one value characterised from an encrypted model (PEAS-RFC 0007):
+
+```json
+"provenance": [
+  {"source": "manufacturerSimulationModel",
+   "sourceName": "<PART> PSpice Transient Model (<file>.lib, rev. <r>)",
+   "sourceUrl": "https://www.ti.com/product/<PART>#design-tools-simulation",
+   "verificationMethod": "internal ramp-compensation current source read from the subcircuit",
+   "fields": ["<field path filled>"],
+   "verification": "valuesReadFromSource", "verificationDate": "2026-12-10"},
+  {"source": "manufacturerSimulationModel",
+   "sourceName": "<PART> PSpice Transient Model (encrypted, rev. <r>)",
+   "sourceUrl": "https://www.ti.com/product/<PART>#design-tools-simulation",
+   "verificationMethod": "black-box bench: high-side switch I-V swept at VIN 48 V, 25 C; on-resistance from the slope",
+   "fields": ["<field path filled>"],
+   "verification": "valuesReadFromSource", "verificationDate": "2026-12-10"}
+]
+```
+
+The `<...>` placeholders stand for the real model file, revision, part and field paths.
 
 ## Pinout and land pattern (hoisted 2026-08)
 

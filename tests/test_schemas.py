@@ -878,3 +878,37 @@ def test_curve_slot_takes_a_single_curve_or_a_family(registry):
 ])
 def test_curve_family_rejects(registry, family):
     assert not valid(_utils_def(registry, "curveOrFamily"), family)
+
+
+# PEAS-RFC 0008 (accepted 2026-12-11): optional variableRange on the expression natures.
+VARIABLE_RANGE_VALID = [
+    {"nature": "charge", "expression": "1e-9*v", "variableRange": {"minimum": 0.0, "maximum": 400.0}},
+    {"nature": "flux", "expression": "0.001*atan(i)", "variableRange": {"minimum": -20.0, "maximum": 20.0}},
+]
+
+
+@pytest.mark.parametrize("beh", VARIABLE_RANGE_VALID, ids=lambda b: b["nature"])
+def test_behavioral_variable_range_accepted(peas, beh):
+    doc = {"inputs": {"designRequirements": {"name": "x"}}, "behavioral": beh}
+    assert valid(peas, doc)
+
+
+VARIABLE_RANGE_INVALID = {
+    "missing_maximum": {"nature": "charge", "expression": "1e-9*v", "variableRange": {"minimum": 0.0}},
+    "missing_minimum": {"nature": "flux", "expression": "1e-3*i", "variableRange": {"maximum": 1.0}},
+    "extra_key": {"nature": "charge", "expression": "1e-9*v",
+                  "variableRange": {"minimum": 0.0, "maximum": 400.0, "nominal": 200.0}},
+    "string_bound": {"nature": "charge", "expression": "1e-9*v",
+                     "variableRange": {"minimum": "0", "maximum": 400.0}},
+    "bare_number": {"nature": "charge", "expression": "1e-9*v", "variableRange": 400.0},
+    "array": {"nature": "flux", "expression": "1e-3*i", "variableRange": [-1.0, 1.0]},
+    "on_pwl_charge": {"nature": "piecewiseLinearCharge",
+                      "points": [{"voltage": 0.0, "charge": 0.0}, {"voltage": 1.0, "charge": 1e-9}],
+                      "variableRange": {"minimum": 0.0, "maximum": 1.0}},
+}
+
+
+@pytest.mark.parametrize("name", sorted(VARIABLE_RANGE_INVALID))
+def test_behavioral_variable_range_invalid_rejected(peas, name):
+    doc = {"inputs": {"designRequirements": {"name": "x"}}, "behavioral": VARIABLE_RANGE_INVALID[name]}
+    assert not valid(peas, doc)

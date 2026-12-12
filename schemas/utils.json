@@ -336,7 +336,7 @@
             }
         },
         "connectionType": {
-            "description": "PCB / terminal connection type. Superset of MAS schemas/utils.json#/$defs/connectionType: includes every MAS value (pin, screw, smt, flyingLead, tht, pcbPad) plus PEAS-only additions (chassis). Case-style aligned to MAS (lowerCamelCase) since MAS is the IEC standard candidate.",
+            "description": "PCB / terminal connection type. Superset of MAS schemas/utils.json#/$defs/connectionType: includes every MAS value (pin, screw, smt, flyingLead, tht, pcbPad) plus PEAS-only additions (chassis). Case-style aligned to MAS (lowerCamelCase) since MAS is the IEC standard candidate. junction: no terminal; the wire end is spliced inside the part to every other connection carrying the same pinName (the node's name).",
             "type": "string",
             "title": "connectionType",
             "enum": [
@@ -346,7 +346,8 @@
                 "flyingLead",
                 "tht",
                 "pcbPad",
-                "chassis"
+                "chassis",
+                "junction"
             ]
         },
         "distributorInfo": {

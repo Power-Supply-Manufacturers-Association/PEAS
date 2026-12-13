@@ -1410,11 +1410,13 @@
             "additionalProperties": false
         },
         "terminalFinish": {
-            "description": "Finish of the part's solderable terminations, as the manufacturer's datasheet or its ordering-code table states it. Absent = not stated. Never infer it from a series name, a RoHS mark or a part-number suffix the datasheet does not explain. A printed finish outside this list is not mapped to the nearest value: it is reported and the list is extended. `matteTin` = matte pure tin; `tinLead` = a tin-lead alloy (SnPb), i.e. not lead-free.",
+            "description": "Finish of the part's solderable terminations, as the manufacturer's datasheet or its ordering-code table states it. Absent = not stated. Never infer it from a series name, a RoHS mark or a part-number suffix the datasheet does not explain. A printed finish outside this list is not mapped to the nearest value: it is reported and the list is extended. `matteTin` = printed as matte tin; `tin` = printed as tin (e.g. 'Sn', '100 % tin') without saying whether it is matte; `leadFreeTinAlloy` = a tin alloy without lead (e.g. Sn/Cu, SnAgCu, 'Sn base (lead free)'); `tinLead` = a tin-lead alloy (SnPb), i.e. not lead-free.",
             "title": "terminalFinish",
             "type": "string",
             "enum": [
                 "matteTin",
+                "tin",
+                "leadFreeTinAlloy",
                 "tinLead",
                 "gold",
                 "palladiumSilver",

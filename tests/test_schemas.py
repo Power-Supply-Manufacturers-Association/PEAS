@@ -935,11 +935,11 @@ def _finish(registry):
     return Draft202012Validator({"$ref": "https://psma.com/peas/utils.json#/$defs/terminalFinish"}, registry=registry)
 
 
-@pytest.mark.parametrize("value", ["matteTin", "tinLead", "gold", "palladiumSilver", "silver", "nickel"])
+@pytest.mark.parametrize("value", ["matteTin", "tin", "leadFreeTinAlloy", "tinLead", "gold", "palladiumSilver", "silver", "nickel"])
 def test_terminal_finish_values_accepted(registry, value):
     assert valid(_finish(registry), value)
 
 
-@pytest.mark.parametrize("bad", ["SnPb", "tin-lead", "tin", "MatteTin", "", None])
+@pytest.mark.parametrize("bad", ["SnPb", "tin-lead", "Tin", "MatteTin", "", None])
 def test_terminal_finish_other_spellings_rejected(registry, bad):
     assert not valid(_finish(registry), bad)

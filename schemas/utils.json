@@ -765,9 +765,10 @@
                         "prototype",
                         "nrnd",
                         "obsolete",
-                        "preview"
+                        "preview",
+                        "lastTimeBuy"
                     ],
-                    "description": "Production status"
+                    "description": "Production status, as the manufacturer states it. 'lastTimeBuy' = discontinuation announced and the manufacturer still accepts final orders (TI 'Last Time Buy'); 'obsolete' = discontinued; 'nrnd' = not recommended for new designs, no discontinuation announced."
                 },
                 "description": {
                     "type": "string",

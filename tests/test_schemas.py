@@ -912,3 +912,19 @@ VARIABLE_RANGE_INVALID = {
 def test_behavioral_variable_range_invalid_rejected(peas, name):
     doc = {"inputs": {"designRequirements": {"name": "x"}}, "behavioral": VARIABLE_RANGE_INVALID[name]}
     assert not valid(peas, doc)
+
+
+# PEAS-RFC 0009 (approved 2026-12-13): manufacturerInfo.status 'lastTimeBuy'.
+def _status(registry):
+    return Draft202012Validator(
+        {"$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/status"}, registry=registry)
+
+
+@pytest.mark.parametrize("value", ["production", "prototype", "nrnd", "obsolete", "preview", "lastTimeBuy"])
+def test_status_values_accepted(registry, value):
+    assert valid(_status(registry), value)
+
+
+@pytest.mark.parametrize("bad", ["lasttimebuy", "LastTimeBuy", "last time buy", "lifebuy", "ltb", ""])
+def test_status_last_time_buy_misspelt_rejected(registry, bad):
+    assert not valid(_status(registry), bad)

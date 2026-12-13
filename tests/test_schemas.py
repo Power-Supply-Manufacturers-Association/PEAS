@@ -928,3 +928,18 @@ def test_status_values_accepted(registry, value):
 @pytest.mark.parametrize("bad", ["lasttimebuy", "LastTimeBuy", "last time buy", "lifebuy", "ltb", ""])
 def test_status_last_time_buy_misspelt_rejected(registry, bad):
     assert not valid(_status(registry), bad)
+
+
+# PEAS-RFC 0010 (approved 2026-12-13): shared terminalFinish.
+def _finish(registry):
+    return Draft202012Validator({"$ref": "https://psma.com/peas/utils.json#/$defs/terminalFinish"}, registry=registry)
+
+
+@pytest.mark.parametrize("value", ["matteTin", "tinLead", "gold", "palladiumSilver", "silver", "nickel"])
+def test_terminal_finish_values_accepted(registry, value):
+    assert valid(_finish(registry), value)
+
+
+@pytest.mark.parametrize("bad", ["SnPb", "tin-lead", "tin", "MatteTin", "", None])
+def test_terminal_finish_other_spellings_rejected(registry, bad):
+    assert not valid(_finish(registry), bad)

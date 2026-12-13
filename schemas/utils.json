@@ -1409,6 +1409,19 @@
             ],
             "additionalProperties": false
         },
+        "terminalFinish": {
+            "description": "Finish of the part's solderable terminations, as the manufacturer's datasheet or its ordering-code table states it. Absent = not stated. Never infer it from a series name, a RoHS mark or a part-number suffix the datasheet does not explain. A printed finish outside this list is not mapped to the nearest value: it is reported and the list is extended. `matteTin` = matte pure tin; `tinLead` = a tin-lead alloy (SnPb), i.e. not lead-free.",
+            "title": "terminalFinish",
+            "type": "string",
+            "enum": [
+                "matteTin",
+                "tinLead",
+                "gold",
+                "palladiumSilver",
+                "silver",
+                "nickel"
+            ]
+        },
         "qualifiedReliability": {
             "description": "A reliability grade the part is QUALIFIED to under a named specification \u2014 part IDENTITY, like a safety class or a dielectric code, not a predicted or calculated figure. MIL-PRF-39003 and MIL-PRF-39006 print ONE ratings row covering all of their failure-rate levels, so parts that differ only in this grade are otherwise identical: without this def, 4,878 of 6,373 MIL capacitor rows are byte-identical apart from a dash number and nothing in the record says which level each is. It lives in PEAS rather than in CAS because it is not capacitor-specific \u2014 2,674 magnetics carry a QPL qualification too, and PEAS already owns the requirement-side siblings `reliabilityStandard`, `complianceTarget` and `environmentalQualification` with nothing on the part side. Distinct from `reliabilityStandard`, which names a PREDICTION method (MIL-HDBK-217F, FIDES) applied by an analyst; this records what the qualifying body certified.",
             "type": "object",

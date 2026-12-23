@@ -462,6 +462,189 @@
             ],
             "additionalProperties": false
         },
+        "frequencyCurveQuantity": {
+            "title": "frequencyCurveQuantity",
+            "description": "What a frequencyCurve's yData measures. Loss and rejection quantities are positive dB magnitudes (the documented dB exception of rfBandBase): insertionLoss = -20 log10 |S_response,excitation| between two different ports, covering the pass band and the stop band of the same sweep, so an 'attenuation' or 'S21' plot is stored as insertionLoss and never twice; port-to-port isolation of a diplexer is insertionLoss between its two band ports. returnLoss = -20 log10 |S_excitation,excitation| at one port. crosstalk = coupled loss from an aggressor channel (excitationPort) into a victim channel (responsePort), as printed, near or far end not distinguished. commonModeRejection = common-mode rejection ratio of a LAN magnetics channel, common-mode drive at excitationPort, differential response at responsePort. impedance = impedance magnitude |Z| in ohms seen at excitationPort.",
+            "type": "string",
+            "enum": [
+                "insertionLoss",
+                "returnLoss",
+                "crosstalk",
+                "commonModeRejection",
+                "impedance"
+            ]
+        },
+        "frequencyCurveBasis": {
+            "title": "frequencyCurveBasis",
+            "description": "What kind of curve it is. 'typical' is a measured or published typical response (REDEXPERT measurements, a datasheet 'typical characteristics' plot). 'minimumLimit' and 'maximumLimit' are guaranteed limit lines (a specification mask): the part's value is at or above (minimumLimit) or at or below (maximumLimit) the curve at every plotted frequency. A two-sided mask is stored as two curves, one per side.",
+            "type": "string",
+            "enum": [
+                "typical",
+                "minimumLimit",
+                "maximumLimit"
+            ]
+        },
+        "frequencyCurve": {
+            "title": "frequencyCurve",
+            "description": "One characteristic of a part versus frequency: xData = frequency in Hz (strictly positive), yData = the quantity in `unit`. Same xData / yData paired-array shape as PEAS curve, with the axis labels and the free-form conditions of curve replaced by closed, typed fields (quantity, unit, basis, ports, conditions), so a consumer dispatches on enums and never parses a label. xData and yData have equal length and xData is strictly increasing: JSON Schema cannot compare two arrays, so the ingest gate checks both. Closed.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "quantity": {
+                    "$ref": "#/$defs/frequencyCurveQuantity"
+                },
+                "unit": {
+                    "description": "Unit of yData, tied to quantity: 'dB' for insertionLoss, returnLoss, crosstalk and commonModeRejection; 'Ohm' for impedance. Redundant with quantity on purpose, so a generic plotter labels the axis without a lookup table; a mismatch is rejected.",
+                    "type": "string",
+                    "enum": [
+                        "dB",
+                        "Ohm"
+                    ]
+                },
+                "basis": {
+                    "$ref": "#/$defs/frequencyCurveBasis"
+                },
+                "excitationPort": {
+                    "description": "Port the stimulus is applied to, named as the datasheet or the part's pinout names it (e.g. 'IN', 'ANT', 'TX'). For returnLoss and impedance it is also the port measured.",
+                    "type": "string",
+                    "minLength": 1
+                },
+                "responsePort": {
+                    "description": "Port the response is measured at, for the transfer quantities (insertionLoss, crosstalk, commonModeRejection); required for them and forbidden for returnLoss and impedance, which are one-port quantities.",
+                    "type": "string",
+                    "minLength": 1
+                },
+                "conditions": {
+                    "description": "Measurement conditions. Closed: a condition not listed here is a schema change, not a free key.",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "minProperties": 1,
+                    "properties": {
+                        "referenceImpedance": {
+                            "description": "Reference (port) impedance of the measurement system, in ohms (e.g. 50 for RF filters, 100 differential for LAN magnetics). Required for every dB quantity, whose value depends on it.",
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                        },
+                        "temperature": {
+                            "description": "Ambient temperature of the measurement, in degrees Celsius. Absent = not stated.",
+                            "type": "number"
+                        },
+                        "dcBiasCurrent": {
+                            "description": "DC current through the measured path during the sweep, in A (e.g. the bias current of a LAN magnetics measurement). Absent = not stated.",
+                            "type": "number",
+                            "minimum": 0
+                        }
+                    }
+                },
+                "xData": {
+                    "description": "Frequency in Hz, strictly positive.",
+                    "$ref": "#/$defs/numberArray",
+                    "minItems": 2,
+                    "items": {
+                        "exclusiveMinimum": 0
+                    }
+                },
+                "yData": {
+                    "description": "Values of quantity in unit, index-aligned with xData.",
+                    "$ref": "#/$defs/numberArray",
+                    "minItems": 2
+                }
+            },
+            "required": [
+                "quantity",
+                "unit",
+                "basis",
+                "excitationPort",
+                "xData",
+                "yData"
+            ],
+            "allOf": [
+                {
+                    "if": {
+                        "required": [
+                            "quantity"
+                        ],
+                        "properties": {
+                            "quantity": {
+                                "enum": [
+                                    "insertionLoss",
+                                    "returnLoss",
+                                    "crosstalk",
+                                    "commonModeRejection"
+                                ]
+                            }
+                        }
+                    },
+                    "then": {
+                        "required": [
+                            "conditions"
+                        ],
+                        "properties": {
+                            "unit": {
+                                "const": "dB"
+                            },
+                            "conditions": {
+                                "required": [
+                                    "referenceImpedance"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "required": [
+                            "quantity"
+                        ],
+                        "properties": {
+                            "quantity": {
+                                "const": "impedance"
+                            }
+                        }
+                    },
+                    "then": {
+                        "properties": {
+                            "unit": {
+                                "const": "Ohm"
+                            },
+                            "yData": {
+                                "items": {
+                                    "minimum": 0
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "required": [
+                            "quantity"
+                        ],
+                        "properties": {
+                            "quantity": {
+                                "enum": [
+                                    "insertionLoss",
+                                    "crosstalk",
+                                    "commonModeRejection"
+                                ]
+                            }
+                        }
+                    },
+                    "then": {
+                        "required": [
+                            "responsePort"
+                        ]
+                    },
+                    "else": {
+                        "not": {
+                            "required": [
+                                "responsePort"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
         "priceBreak": {
             "title": "priceBreak",
             "description": "One quantity price tier: the unit price that applies when at least `quantity` pieces are ordered (up to the next tier's quantity).",

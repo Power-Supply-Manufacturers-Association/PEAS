@@ -607,3 +607,27 @@ stays one `curve`: a one-member family is rejected, so a record has one spelling
 The defs live in `PEAS/schemas/utils.json` (`conditionedCurve`, `curveFamily`,
 `curveOrFamily`); `curve` itself is unchanged. SAS uses `curveOrFamily` for every slot of
 its MOSFET, diode, IGBT and module `curves`; other modules keep `curve` until they need it.
+
+## Frequency curves (approved 2026-12-23)
+
+A measured or plotted response versus frequency (insertion loss, return loss, crosstalk,
+common-mode rejection, impedance) is a `frequencyCurve`. It has the same `xData` / `yData` paired
+arrays as `curve` (xData = frequency in Hz, strictly positive, at least two points), but its
+labels and conditions are typed:
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `quantity` | `frequencyCurveQuantity` (`insertionLoss`, `returnLoss`, `crosstalk`, `commonModeRejection`, `impedance`) | Yes | What yData measures. Loss quantities are positive dB magnitudes (the `rfBandBase` dB exception). `insertionLoss` covers the whole sweep (an attenuation or S21 plot is stored here, never twice). |
+| `unit` | `dB` \| `Ohm` | Yes | Tied to quantity: `dB` for the four loss quantities, `Ohm` for impedance. A mismatch is rejected. |
+| `basis` | `frequencyCurveBasis` (`typical`, `minimumLimit`, `maximumLimit`) | Yes | Typical response, or a guaranteed limit line. A two-sided mask is two curves. |
+| `excitationPort` | string | Yes | Port driven, named as the sheet or pinout names it. |
+| `responsePort` | string | Transfer quantities only | Required for `insertionLoss`, `crosstalk`, `commonModeRejection`; forbidden for `returnLoss`, `impedance`. |
+| `conditions` | object (closed): `referenceImpedance` Ω, `temperature` °C, `dcBiasCurrent` A | Yes for dB quantities | `referenceImpedance` is required for every dB quantity. Other keys are absent when not stated. |
+| `xData` | numberArray | Yes | Frequency in Hz. |
+| `yData` | numberArray | Yes | Values in `unit`, index-aligned with xData. |
+
+Equal array lengths, strictly increasing xData and the sign of dB values are checked by the
+ingest gate (JSON Schema cannot compare arrays). Families narrow `quantity` to their own
+subset at the slot: RFAS `rfFilter.electrical.frequencyCurves` (insertionLoss, returnLoss,
+impedance) and CONAS `familyDataInterface.frequencyCurves` (insertionLoss, returnLoss,
+crosstalk, commonModeRejection; RJ45 magnetic jacks only). `curve` is unchanged.

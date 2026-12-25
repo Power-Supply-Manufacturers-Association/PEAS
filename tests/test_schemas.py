@@ -439,7 +439,21 @@ def test_semiconductor_thermal_states_ambient_and_storage_ranges(registry):
     assert valid(v, {"junctionTemperatureMin": -55, "junctionTemperatureMax": 125,
                      "operatingTemperature": {"minimum": -55, "maximum": 110},
                      "storageTemperature": {"minimum": -55, "maximum": 150},
-                     "thermalResistanceJunctionSolderPoint": 120})
+                     "thermalResistanceJunctionSolderPoint": {"nominal": 120}})
+
+
+RTH_FIELDS = ("thermalResistanceJunctionCase", "thermalResistanceJunctionAmbient", "thermalResistanceCaseSink",
+              "thermalResistanceJunctionSolderPoint", "thermalResistanceJunctionLead")
+
+
+@pytest.mark.parametrize("field", RTH_FIELDS)
+def test_semiconductor_thermal_resistances_are_dimensions(registry, field):
+    # Ruling 231 (2026-12-26). GeneSiC GB01SLT12-214 prints only R_thJL 7.72 C/W; Wolfspeed C4D40120D R_thJC typ.
+    v = _thermal_semiconductor(registry)
+    for good in ({"nominal": 7.72}, {"maximum": 0.8}, {"nominal": 0.57, "maximum": 0.8}):
+        assert valid(v, {field: good})
+    for bad in (7.72, {}, {"nominal": 7.72, "typical": 7.72}, "7.72 K/W"):
+        assert not valid(v, {field: bad})
 
 
 def test_semiconductor_thermal_stays_closed(registry):

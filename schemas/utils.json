@@ -858,20 +858,24 @@
             "type": "object",
             "properties": {
                 "thermalResistanceJunctionCase": {
-                    "description": "Junction-to-case thermal resistance R_th(j-c), in K/W.",
-                    "type": "number"
+                    "description": "Junction-to-case thermal resistance R_th(j-c), in K/W. A PEAS dimensionWithTolerance: the printed typical in nominal, the printed minimum / maximum in minimum / maximum; a value the sheet prints only in its MAX column is written {\"maximum\": x} alone, never as a nominal. Resolve with resolve_dimensional_values (DimensionJson.hpp), never by reading a key.",
+                    "$ref": "#/$defs/dimensionWithTolerance"
                 },
                 "thermalResistanceJunctionAmbient": {
-                    "description": "Junction-to-ambient thermal resistance R_th(j-a), in K/W.",
-                    "type": "number"
+                    "description": "Junction-to-ambient thermal resistance R_th(j-a), in K/W. A PEAS dimensionWithTolerance: the printed typical in nominal, the printed minimum / maximum in minimum / maximum; a value the sheet prints only in its MAX column is written {\"maximum\": x} alone, never as a nominal. Resolve with resolve_dimensional_values (DimensionJson.hpp), never by reading a key.",
+                    "$ref": "#/$defs/dimensionWithTolerance"
                 },
                 "thermalResistanceCaseSink": {
-                    "description": "Case-to-heatsink thermal resistance R_th(c-s), in K/W.",
-                    "type": "number"
+                    "description": "Case-to-heatsink thermal resistance R_th(c-s), in K/W. A PEAS dimensionWithTolerance: the printed typical in nominal, the printed minimum / maximum in minimum / maximum; a value the sheet prints only in its MAX column is written {\"maximum\": x} alone, never as a nominal. Resolve with resolve_dimensional_values (DimensionJson.hpp), never by reading a key.",
+                    "$ref": "#/$defs/dimensionWithTolerance"
                 },
                 "thermalResistanceJunctionSolderPoint": {
-                    "description": "Junction-to-solder-point thermal resistance R_th(j-s) (R_thJS, R_thJSP), in K/W.",
-                    "type": "number"
+                    "description": "Junction-to-solder-point thermal resistance R_th(j-s) (R_thJS, R_thJSP), in K/W. A PEAS dimensionWithTolerance: the printed typical in nominal, the printed minimum / maximum in minimum / maximum; a value the sheet prints only in its MAX column is written {\"maximum\": x} alone, never as a nominal. Resolve with resolve_dimensional_values (DimensionJson.hpp), never by reading a key.",
+                    "$ref": "#/$defs/dimensionWithTolerance"
+                },
+                "thermalResistanceJunctionLead": {
+                    "description": "Junction-to-lead thermal resistance R_th(j-l) (R_thJL), in K/W, to the lead at the point the datasheet names (GeneSiC GB01SLT12-214 prints R_thJL 7.72 C/W, so {\"nominal\": 7.72}). Not the solder point (thermalResistanceJunctionSolderPoint) unless the sheet says so. A PEAS dimensionWithTolerance: the printed typical in nominal, the printed minimum / maximum in minimum / maximum; a value the sheet prints only in its MAX column is written {\"maximum\": x} alone, never as a nominal. Resolve with resolve_dimensional_values (DimensionJson.hpp), never by reading a key.",
+                    "$ref": "#/$defs/dimensionWithTolerance"
                 },
                 "junctionTemperatureMax": {
                     "description": "Absolute maximum junction temperature T_j(max), in °C.",

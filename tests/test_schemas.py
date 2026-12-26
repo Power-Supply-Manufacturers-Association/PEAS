@@ -1000,3 +1000,9 @@ def test_manufacturer_info_is_extended_by_composition(registry):
 def test_aec_qualification(registry, aec, ok):
     v = _sealed(registry, "datasheetInfoPartBase")
     assert valid(v, {"partNumber": "X", "aecQualification": aec}) is ok
+
+
+def test_connection_type_press_pack(registry):
+    v = Draft202012Validator({"$ref": "https://psma.com/peas/utils.json#/$defs/connectionType"}, registry=registry)
+    assert valid(v, "pressPack")
+    assert not valid(v, "presspack")

@@ -336,7 +336,7 @@
             }
         },
         "connectionType": {
-            "description": "PCB / terminal connection type. The one list for every module, MAS included. junction: no terminal; the wire end is spliced inside the part to every other connection carrying the same pinName (the node's name).",
+            "description": "PCB / terminal connection type. The one list for every module, MAS included. junction: no terminal; the wire end is spliced inside the part to every other connection carrying the same pinName (the node's name). pressPack: pressure-contact capsule clamped between heatsinks at a stated force; no solder or screw terminal.",
             "type": "string",
             "title": "connectionType",
             "enum": [
@@ -347,7 +347,8 @@
                 "tht",
                 "pcbPad",
                 "chassis",
-                "junction"
+                "junction",
+                "pressPack"
             ]
         },
         "distributorInfo": {

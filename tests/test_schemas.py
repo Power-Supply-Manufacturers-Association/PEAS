@@ -956,3 +956,35 @@ def test_terminal_finish_other_spellings_rejected(registry, bad):
 def test_part_uri_has_the_cias_grammar(registry, uri, ok):
     v = Draft202012Validator({"$ref": "https://psma.com/peas/utils.json#/$defs/partUri"}, registry=registry)
     assert valid(v, uri) is ok
+
+
+# --- datasheetInfo / manufacturerInfo bases -----------------------------------------
+
+def _sealed(registry, base, **extension):
+    """A family's extension of a PEAS base, in the sanctioned form."""
+    return Draft202012Validator({"allOf": [{"$ref": f"https://psma.com/peas/utils.json#/$defs/{base}"},
+                                           {"properties": extension}],
+                                 "unevaluatedProperties": False}, registry=registry)
+
+
+def test_thermal_base_has_storage_temperature(registry):
+    v = _sealed(registry, "datasheetInfoThermal")
+    assert valid(v, {"operatingTemperature": {"maximum": 125}, "storageTemperature": {"minimum": -55, "maximum": 150}})
+    assert not valid(v, {"storageTemperature": 150})
+    assert not valid(v, {"storageTemperatureRange": {"maximum": 150}})
+
+
+def test_mechanical_base_has_pinout_and_land_pattern(registry):
+    v = _sealed(registry, "datasheetInfoMechanical")
+    assert valid(v, {"pinout": [{"pin": "1", "name": "G", "function": "gate"}]})
+    assert not valid(v, {"pinout": [{"pin": "1", "name": "G", "function": "gate", "colour": "red"}]})
+    assert not valid(v, {"landPattern": "SOIC-8"})
+    assert not valid(v, {"footprint": {}})
+
+
+def test_manufacturer_info_is_extended_by_composition(registry):
+    v = _sealed(registry, "manufacturerInfo", datasheetInfo={"type": "object"}, series={"not": {}})
+    assert valid(v, {"name": "Infineon", "family": "CoolMOS C7", "datasheetInfo": {}})
+    assert not valid(v, {"name": "Infineon", "series": "C7"})
+    assert not valid(v, {"name": "Infineon", "brand": "IR"})
+    assert not valid(v, {"family": "CoolMOS C7"})

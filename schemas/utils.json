@@ -728,18 +728,22 @@
         },
         "datasheetInfoThermal": {
             "title": "datasheetInfoThermal",
-            "description": "Shared thermal section for datasheetInfo: operating temperature as dimensionWithTolerance (minimum = min operating, maximum = max operating). Open base — families extend by allOf and close the composed object with additionalProperties:false on the extension branch.",
+            "description": "Shared thermal section for datasheetInfo: operating and storage temperature ranges as dimensionWithTolerance (minimum = lower limit, maximum = upper limit). Open base — families extend by allOf + unevaluatedProperties:false.",
             "type": "object",
             "properties": {
                 "operatingTemperature": {
                     "description": "Operating temperature range in degrees Celsius.",
+                    "$ref": "#/$defs/dimensionWithTolerance"
+                },
+                "storageTemperature": {
+                    "description": "Non-operating storage temperature range T_stg, in °C: minimum and maximum. Absent = not stated.",
                     "$ref": "#/$defs/dimensionWithTolerance"
                 }
             }
         },
         "datasheetInfoMechanical": {
             "title": "datasheetInfoMechanical",
-            "description": "Shared mechanical section for datasheetInfo: named dimensions as dimensionWithTolerance, assembly type, weight, and shape. Open base — families extend by allOf + unevaluatedProperties:false.",
+            "description": "Shared mechanical section for datasheetInfo: named dimensions as dimensionWithTolerance, assembly type, weight, shape, pinout and land pattern. Open base — families extend by allOf + unevaluatedProperties:false.",
             "type": "object",
             "properties": {
                 "length": {
@@ -769,6 +773,14 @@
                 "assemblyType": {
                     "description": "PCB mounting / assembly type.",
                     "$ref": "#/$defs/connectionType"
+                },
+                "pinout": {
+                    "description": "Per-terminal function map: (pin, name, function) entries as the datasheet states them. The same package does not imply the same pinout. A family whose pins carry extra fields, or whose pinout has another home, builds its own from `pin` and forbids this key.",
+                    "$ref": "#/$defs/pinout"
+                },
+                "landPattern": {
+                    "description": "Manufacturer-recommended PCB land pattern: pad centres, copper sizes and drills exactly as the datasheet's recommended-layout drawing publishes them.",
+                    "$ref": "#/$defs/landPattern"
                 }
             }
         },
@@ -835,8 +847,7 @@
                     "$ref": "#/$defs/dimensionWithTolerance"
                 },
                 "storageTemperature": {
-                    "description": "Non-operating storage temperature range T_stg, in °C: minimum and maximum.",
-                    "$ref": "#/$defs/dimensionWithTolerance"
+                    "$ref": "#/$defs/datasheetInfoThermal/properties/storageTemperature"
                 },
                 "fosterNetwork": {
                     "description": "Foster RC ladder thermal model. Each element is {resistance: K/W, timeConstant: seconds} in order from junction outward.",
@@ -930,7 +941,7 @@
         },
         "manufacturerInfo": {
             "title": "manufacturerInfo",
-            "description": "Shared manufacturer-info fields. Each component family builds its OWN closed manufacturerInfo by $ref-ing these field definitions (by JSON pointer) and adding its datasheetInfo; families do NOT allOf-extend this (incompatible with additionalProperties:false).",
+            "description": "Shared manufacturer-info fields. Open base — a family extends it once, by allOf + unevaluatedProperties:false, adding its datasheetInfo; it does not list these fields again. A family whose record already states one of them elsewhere (part.series, datasheetInfo.provenance) forbids that key in its extension, so the fact keeps one home.",
             "type": "object",
             "properties": {
                 "name": {

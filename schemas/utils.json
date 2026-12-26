@@ -198,10 +198,10 @@
         },
         "partUri": {
             "title": "partUri",
-            "description": "Reference to one record of a part-data file: '<catalogue>.ndjson?<key>=<value>' with exactly one key=value pair and no URL-encoding (e.g. 'TAS/data/mosfets.ndjson?partNumber=C3M0032120K'). Same grammar as the URI branch of CIAS component `data`. The schema checks only the grammar; that the file and the record exist and are unique is the referential-integrity pass's job.",
+            "description": "Reference to one record of a part-data file: '<catalogue>.ndjson?<key>=<value>' with ONE key=value pair (e.g. 'TAS/data/mosfets.ndjson?partNumber=C3M0032120K'), or '<catalogue>.ndjson?partNumber=<value>&manufacturer=<value>' with the optional second key 'manufacturer' after 'partNumber'. 'manufacturer' is the EXACT manufacturerInfo.name of the record (e.g. 'TAS/data/diodes.ndjson?partNumber=UF4007&manufacturer=Taiwan Semiconductor'): it binds one record when several manufacturers state the same part number; it never matches a prefix, a different case or an alias. Values are literal (spaces included) except the four characters the grammar reserves, which a value writes percent-encoded: '%' as %25, '&' as %26, '=' as %3D and '?' as %3F; a consumer decodes every %XX. This is the single definition of the grammar: the URI branch of a CIAS component's `data` has the same one. The schema checks only the grammar; that the file and the record exist and are unique is the referential-integrity pass's job.",
             "type": "string",
             "minLength": 1,
-            "pattern": "^[^\\s?]+\\.ndjson\\?[A-Za-z][A-Za-z0-9]*=[^&=?]+$"
+            "pattern": "^[^\\s?]+\\.ndjson\\?(?:partNumber=[^&=?]+&manufacturer=[^&=?]+|[A-Za-z][A-Za-z0-9]*=[^&=?]+)$"
         },
         "dimensionWithTolerance": {
             "description": "A dimension with minimum, nominal, and maximum values.",
@@ -336,7 +336,7 @@
             }
         },
         "connectionType": {
-            "description": "PCB / terminal connection type. Superset of MAS schemas/utils.json#/$defs/connectionType: includes every MAS value (pin, screw, smt, flyingLead, tht, pcbPad) plus PEAS-only additions (chassis). Case-style aligned to MAS (lowerCamelCase) since MAS is the IEC standard candidate. junction: no terminal; the wire end is spliced inside the part to every other connection carrying the same pinName (the node's name).",
+            "description": "PCB / terminal connection type. The one list for every module, MAS included. junction: no terminal; the wire end is spliced inside the part to every other connection carrying the same pinName (the node's name).",
             "type": "string",
             "title": "connectionType",
             "enum": [
@@ -1040,7 +1040,7 @@
             ]
         },
         "resultOrigin": {
-            "description": "Origin of the value of an output result. Mirror of MAS schemas/outputs.json#/$defs/resultOrigin.",
+            "description": "Origin of the value of an output result.",
             "type": "string",
             "title": "resultOrigin",
             "enum": [
@@ -1050,7 +1050,7 @@
             ]
         },
         "twoDimensionalMatrix": {
-            "description": "Generic two-dimensional numeric matrix (array of arrays of numbers). Mirror of MAS schemas/utils.json#/$defs/twoDimensionalMatrix.",
+            "description": "Generic two-dimensional numeric matrix (array of arrays of numbers).",
             "type": "array",
             "title": "twoDimensionalMatrix",
             "items": {
@@ -1196,7 +1196,7 @@
             }
         },
         "magneticApplication": {
-            "description": "Magnetic component application. Mirror of MAS schemas/utils.json#/$defs/application — kept in PEAS so MAS stays the IEC source of truth without other families taking a runtime dependency on MAS. Update here whenever MAS updates.",
+            "description": "Magnetic component application. Defined here and referenced by MAS.",
             "type": "string",
             "title": "magneticApplication",
             "enum": [
@@ -1206,7 +1206,7 @@
             ]
         },
         "magneticSubApplication": {
-            "description": "Magnetic component sub-application. Mirror of MAS schemas/utils.json#/$defs/subApplication.",
+            "description": "Magnetic component sub-application. Defined here and referenced by MAS.",
             "type": "string",
             "title": "magneticSubApplication",
             "enum": [
@@ -1297,7 +1297,7 @@
             ]
         },
         "currencyAmount": {
-            "description": "Monetary value with explicit ISO 4217 currency code. Mirrors MAS/utils.json#/$defs/cost. Lifted to PEAS so CAS/RAS/SAS/COAS may reference a single canonical definition.",
+            "description": "Monetary value with explicit ISO 4217 currency code. The single definition every module references.",
             "type": "object",
             "title": "currencyAmount",
             "properties": {
@@ -1318,7 +1318,7 @@
             "additionalProperties": false
         },
         "isolationClass": {
-            "description": "Insulation class per IEC 60664-1 / IEC 62368-1. Mirror of MAS/utils.json#/$defs/insulationType.",
+            "description": "Insulation class per IEC 60664-1 / IEC 62368-1. The single definition every module references.",
             "type": "string",
             "title": "isolationClass",
             "enum": [
@@ -2091,7 +2091,7 @@
         },
         "sParameterReference": {
             "title": "sParameterReference",
-            "description": "Reference to a MEASURED (or vendor-solver) S-parameter file published by its rights holder — a POINTER, never the payload. Policy (approved 2026-08, ABT #470): we reference vendor Touchstone, we never host it (single-vendor click-through licences) and we never synthesize it (a synthetic .s4p is indistinguishable from a measurement and would be rightly rejected). The checksum lets a consumer detect silent upstream replacement; retrievedDate records when the URI last resolved (a cited URL counts only once fetched).",
+            "description": "Reference to a MEASURED (or vendor-solver) S-parameter file published by its rights holder — a POINTER, never the payload. Policy: we reference vendor Touchstone, we never host it (single-vendor click-through licences) and we never synthesize it (a synthetic .s4p is indistinguishable from a measurement and would be rightly rejected). The checksum lets a consumer detect silent upstream replacement; retrievedDate records when the URI last resolved (a cited URL counts only once fetched).",
             "type": "object",
             "additionalProperties": false,
             "properties": {

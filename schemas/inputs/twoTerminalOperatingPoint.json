@@ -16,7 +16,7 @@
         },
         "excitation": {
             "title": "operatingPointExcitation",
-            "description": "Voltage and current waveforms across the two terminals. Uses the standard operatingPointExcitation type (mirror of MAS). For two-terminal components the magnetic-field properties are not used; the (frequency + current + voltage) branch of the anyOf applies.",
+            "description": "Voltage and current waveforms across the two terminals. Uses the standard operatingPointExcitation type. For two-terminal components the magnetic-field properties are not used; the (frequency + current + voltage) branch of the anyOf applies.",
             "$ref": "./operatingPointExcitation.json"
         }
     },

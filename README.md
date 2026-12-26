@@ -79,11 +79,16 @@ PEAS uses JSON Schema's `oneOf` keyword to enforce that exactly one component ty
 | `thermistor` | RAS (`https://psma.com/ras/thermistor.json`) | NTC / PTC thermistors (inrush limiting, temperature sensing/compensation) |
 | `controller` | CTAS (`https://psma.com/ctas/controller.json`) | PWM / LLC / PFC / sync-rectifier / gate-driver / reference control ICs |
 | `connector` | CONAS (`https://psma.com/conas/connector.json`) | Terminals, headers, edge-card, wire-to-board, power |
+| `timeBase` | TDAS (`https://psma.com/tdas/tdas.json`) | Crystals, oscillators, 555-class timers, latches |
+| `potentiometer` | RAS (`https://psma.com/ras/potentiometer.json`) | Potentiometers, rheostats, trimmers |
+| `connectorAccessory` | CONAS (`https://psma.com/conas/connectorAccessory.json`) | Backshells, contacts, hoods, caps, sockets, gaskets, tooling |
 | `analog` | AAS (`https://psma.com/aas/AAS.json`) | Generic analog/linear ICs: op amps, comparators, ADC/DAC, analog switches, digital potentiometers, … (the family list is `AAS.json`'s own `oneOf`) |
 | `relay` | EMAS (`https://psma.com/emas/relay.json`) | Electromechanical, reed, solid-state, hybrid relays |
 | `switch` | EMAS (`https://psma.com/emas/switch.json`) | Push-button, toggle, rocker, DIP, rotary switches; circuit breakers (technology `circuitBreaker`, IEC curve letter in `trip.curveClass`) |
 | `protection` | EMAS (`https://psma.com/emas/protection.json`) | Fuses, resettable PPTC fuses, gas discharge tubes, spark gaps, surge protective devices, fuse holders, thermal cut-offs (`part.family` pins the family) |
 | `thermalManagement` | TMAS (`https://psma.com/tmas/thermalManagement.json`) | Heatsinks, thermal interface materials, fans, heatsink mounting hardware (`family` pins the family) |
+| `filter` | FAS (`https://psma.com/fas/filter.json`) | EMI power-line and signal-line filters (family key inside the object) |
+| `rf` | RFAS (`https://psma.com/rfas/rf.json`) | Antennas and RF filters (family key inside the object) |
 | `behavioral` | PEAS-native (`#/$defs/behavioral`) | Analytic Ψ(i)/Q(v), Chan saturable-core, controlled/source/switch/frequency-response atoms, N-winding coupled-inductor matrices |
 | `transmissionLine` | PEAS-native (`#/$defs/transmissionLine`) | Distributed RLGC lines |
 
@@ -249,8 +254,8 @@ flowchart LR
 
 - **`type: object`, `additionalProperties: false`** — the root is closed; unknown top-level keys are rejected.
 - **`required: ["inputs"]`** — only `inputs` is mandatory; `outputs` is optional.
-- **`properties`** — `inputs`, `outputs`, and the ten discriminator keys (declared permissively; the `oneOf` is their real validator).
-- **`oneOf`** — the ten mutually-exclusive component branches (see the table above), each `$ref`-ing its family schema by absolute URI.
+- **`properties`** — `inputs`, `outputs`, and the discriminator keys of the table above (declared permissively; the `oneOf` is their real validator).
+- **`oneOf`** — the mutually-exclusive component branches, one per key of the table above, each `$ref`-ing its family schema by absolute URI.
 - **`allOf`** — one `if`/`then` clause per branch, pinning `inputs.designRequirements` to the matching family's designRequirements schema (the PEAS-native `behavioral`/`transmissionLine` branches pin to `#/$defs/behavioralDesignRequirements`).
 
 ---
@@ -269,7 +274,7 @@ PEAS/
 └── tests/test_schemas.py  # meta-validation, $ref resolution, per-discriminator fixtures
 ```
 
-The concrete component schemas live in their sibling repositories (MAS, CAS, SAS, RAS, CTAS, CONAS, AAS); `utils.json` holds the primitives they share. TAS references PEAS documents for the components inside a converter design.
+The concrete component schemas live in their sibling repositories (MAS, CAS, SAS, RAS, CTAS, CONAS, AAS, TDAS, EMAS, TMAS, FAS, RFAS); `utils.json` holds the primitives they share. TAS references PEAS documents for the components inside a converter design.
 
 ---
 

@@ -314,24 +314,22 @@ This pattern originates from MAS, where core shapes and materials can be specifi
 
 ```mermaid
 flowchart TD
-    MAS["OpenMagnetics/MAS"]
-    PEAS["Power-Supply-Manufacturers-Association/PEAS"]
-    SAS["SAS (local ref)"]
-    CAS["CAS (local ref)"]
-    RAS["RAS (local ref)"]
-    TAS["TAS (references PEAS)"]
-    Proteus["Proteus (uses TAS + all schemas)"]
+    PEAS["PEAS (peas.json, utils.json)"]
+    MOD["Component modules: MAS, CAS, SAS, RAS, CTAS, CONAS, AAS, TDAS, EMAS, TMAS, FAS, RFAS"]
+    CIAS["CIAS"]
+    TAS["TAS"]
+    COAS["COAS"]
 
-    MAS -->|"external URI"| PEAS
-    SAS -->|"./semiconductor.json"| PEAS
-    CAS -->|"./capacitor.json"| PEAS
-    RAS -->|"./resistor.json"| PEAS
-    PEAS -->|"URI ref"| TAS
-    TAS --> Proteus
+    MOD -->|"$ref shared types in utils.json"| PEAS
+    PEAS -->|"peas.json oneOf only"| MOD
+    CIAS --> PEAS
+    TAS --> CIAS
+    COAS --> TAS
 ```
 
-- PEAS references MAS via its external URI (`https://psma.com/mas/magnetic.json`)
-- PEAS references SAS, CAS, and RAS via local relative paths (`./semiconductor.json`, `./capacitor.json`, `./resistor.json`)
+- Every cross-repository `$ref` is an absolute `https://psma.com/<repo>/...` URI, never a relative path
+- `utils.json` never references a module; `peas.json`, the polymorphic container, references every module's root
+- A module references PEAS and never another module
 - TAS references PEAS via its URI (`https://psma.com/peas/peas.json`)
 - Proteus (the AI design system) orchestrates the entire ecosystem, using all schemas and computation libraries to produce complete converter designs
 
@@ -483,9 +481,11 @@ Heatsinks, thermal interface materials, fans and heatsink mounting hardware are 
 component sees; they can now NAME the part that provides it through the optional `part`
 (heatsink, cold plate, fan) and `interfacePart` (the interface material under a heatsink or a
 cold plate). PEAS may not `$ref` a module, so the link is a string in the new
-`utils.json#/$defs/partUri` grammar, `'<catalogue>.ndjson?<key>=<value>'` (exactly one
-key=value pair, e.g. `TAS/data/thermal_management.ndjson?partNumber=577202B00000G`), the same
-grammar as the URI branch of a CIAS component's `data`. The schema checks the grammar only;
+`utils.json#/$defs/partUri` grammar, `'<catalogue>.ndjson?<key>=<value>'` (one key=value pair,
+e.g. `TAS/data/thermal_management.ndjson?partNumber=577202B00000G`) or
+`'<catalogue>.ndjson?partNumber=<value>&manufacturer=<value>'` when several manufacturers state the
+same part number, with `%`, `&`, `=` and `?` percent-encoded inside a value: the same grammar as
+the URI branch of a CIAS component's `data`. The schema checks the grammar only;
 that the record exists is the referential-integrity pass's job.
 
 The thermal numbers stay required and stay the numbers the thermal model uses:

@@ -943,3 +943,16 @@ def test_terminal_finish_values_accepted(registry, value):
 @pytest.mark.parametrize("bad", ["SnPb", "tin-lead", "Tin", "MatteTin", "", None])
 def test_terminal_finish_other_spellings_rejected(registry, bad):
     assert not valid(_finish(registry), bad)
+
+
+# --- part-reference grammar -------------------------------------------------------
+
+@pytest.mark.parametrize("uri, ok", [
+    ("TAS/data/diodes.ndjson?partNumber=UF4007&manufacturer=Taiwan Semiconductor", True),
+    ("TAS/data/magnetics.ndjson?partNumber=DFE201612E-1R0M%3DP2", True),
+    ("TAS/data/diodes.ndjson?name=UF4007&manufacturer=Vishay", False),
+    ("TAS/data/diodes.ndjson?partNumber=UF4007&manufacturer=", False),
+    ("TAS/data/diodes.ndjson?partNumber=UF4007&manufacturer=A&manufacturer=B", False)])
+def test_part_uri_has_the_cias_grammar(registry, uri, ok):
+    v = Draft202012Validator({"$ref": "https://psma.com/peas/utils.json#/$defs/partUri"}, registry=registry)
+    assert valid(v, uri) is ok

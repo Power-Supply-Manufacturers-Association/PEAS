@@ -3,7 +3,7 @@
     "$id": "https://psma.com/peas/outputs/insulationCoordination.json",
     "$comment": "SPDX-License-Identifier: MIT",
     "title": "insulationCoordination",
-    "description": "Required clearance / creepage / distance-through-insulation and withstand-voltage figures for a component. Mirror of MAS schemas/outputs.json#/$defs/insulationCoordination so safety / EMC capacitors and isolated semiconductors can use the same shape.",
+    "description": "Required clearance / creepage / distance-through-insulation and withstand-voltage figures for a component. The single definition, referenced by MAS, so magnetics, safety / EMC capacitors and isolated semiconductors use the same shape.",
     "type": "object",
     "properties": {
         "creepageDistance": {

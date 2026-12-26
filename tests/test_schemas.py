@@ -988,3 +988,15 @@ def test_manufacturer_info_is_extended_by_composition(registry):
     assert not valid(v, {"name": "Infineon", "series": "C7"})
     assert not valid(v, {"name": "Infineon", "brand": "IR"})
     assert not valid(v, {"family": "CoolMOS C7"})
+
+
+# --- aecQualification ----------------------------------------------------------------
+
+@pytest.mark.parametrize("aec, ok", [
+    ({"standard": "Q200"}, True), ({"standard": "Q100", "grade": 1}, True), ({"standard": "Q100", "grade": 0}, True),
+    ({"grade": 1}, False), ({"standard": "AEC-Q200"}, False), ({"standard": "Q100", "grade": 5}, False),
+    ({"standard": "Q100", "grade": "1"}, False), ({"standard": "Q100", "wording": "compliant"}, False),
+    ("Automotive (AEC-Q200)", False)])
+def test_aec_qualification(registry, aec, ok):
+    v = _sealed(registry, "datasheetInfoPartBase")
+    assert valid(v, {"partNumber": "X", "aecQualification": aec}) is ok

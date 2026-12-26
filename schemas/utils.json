@@ -807,10 +807,48 @@
                 "description": {
                     "description": "Free-text part description as on the datasheet.",
                     "type": "string"
+                },
+                "aecQualification": {
+                    "$ref": "#/$defs/aecQualification"
                 }
             },
             "required": [
                 "partNumber"
+            ]
+        },
+        "aecQualification": {
+            "title": "aecQualification",
+            "description": "Automotive qualification of the part under an AEC-Q standard, as the manufacturer states it. 'AEC-Q200 qualified' and 'AEC-Q200 compliant' both mean the standard: makers use the two words interchangeably, so the wording is not kept apart. Only a statement that names the standard is written here; 'Automotive' alone, a market word ('Industrial', 'Military') or a part-number suffix names none. Absent = not stated.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "standard": {
+                    "title": "aecStandard",
+                    "description": "AEC standard: 'Q100' integrated circuits, 'Q101' discrete semiconductors, 'Q102' optoelectronic semiconductors, 'Q103' sensors (MEMS), 'Q104' multichip modules, 'Q200' passive components.",
+                    "type": "string",
+                    "enum": [
+                        "Q100",
+                        "Q101",
+                        "Q102",
+                        "Q103",
+                        "Q104",
+                        "Q200"
+                    ]
+                },
+                "grade": {
+                    "description": "Temperature grade of the qualification, as printed ('Grade 1' is 1); 0 is the widest range. The temperatures a grade number stands for depend on the standard. Absent = no grade printed; never derived from the operating temperature.",
+                    "type": "integer",
+                    "enum": [
+                        0,
+                        1,
+                        2,
+                        3,
+                        4
+                    ]
+                }
+            },
+            "required": [
+                "standard"
             ]
         },
         "datasheetInfoThermalSemiconductor": {

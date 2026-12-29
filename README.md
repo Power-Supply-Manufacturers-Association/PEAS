@@ -267,7 +267,8 @@ PEAS/
 ├── schemas/
 │   ├── peas.json          # The PEAS root (closed object + oneOf discriminator + DR pins)
 │   ├── utils.json         # Shared primitives (dimensionWithTolerance, curve, cooling,
-│   │                      #   manufacturerInfo, distributorInfo, datasheetInfo* mixins, ...)
+│   │                      #   manufacturerInfo, distributorInfo, datasheetInfo* mixins,
+│   │                      #   climaticCategory, approval, reliabilityDeclaration, deratingCurve, ...)
 │   ├── inputs/            # operatingPoint / operatingConditions / excitation templates
 │   └── outputs/           # outputBase + shared result blocks
 ├── src/                   # header-only C++ helpers (resolve_dimensional_values, Fidelity)

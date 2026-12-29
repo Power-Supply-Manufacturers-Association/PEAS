@@ -1062,3 +1062,87 @@ def test_connection_type_press_pack(registry):
     v = Draft202012Validator({"$ref": "https://psma.com/peas/utils.json#/$defs/connectionType"}, registry=registry)
     assert valid(v, "pressPack")
     assert not valid(v, "presspack")
+
+
+# --- shared types for facts several families print (climatic category, approvals, MTBF, derating) ---
+
+@pytest.mark.parametrize("category, ok", [
+    ({"lowerCategoryTemperature": -25, "upperCategoryTemperature": 100, "dampHeatDays": 21}, True),  # WE 810912006 p1
+    ({"lowerCategoryTemperature": 0, "upperCategoryTemperature": 200, "dampHeatDays": 56}, True),    # TDK K550 "0/200/56"
+    ({"lowerCategoryTemperature": -40, "upperCategoryTemperature": 85}, True),                       # TDK CTVS "40/+85 °C"
+    ({"lowerCategoryTemperature": 25, "upperCategoryTemperature": 100, "dampHeatDays": 21}, False),  # sign lost
+    ({"lowerCategoryTemperature": -25, "upperCategoryTemperature": -100}, False),
+    ({"lowerCategoryTemperature": -25, "dampHeatDays": 21}, False),
+    ({"upperCategoryTemperature": 100, "dampHeatDays": 21}, False),
+    ({"lowerCategoryTemperature": -25, "upperCategoryTemperature": 100, "dampHeatDays": 0}, False),
+    ({"lowerCategoryTemperature": -25, "upperCategoryTemperature": 100, "dampHeatDays": 21.5}, False),
+    ({"lowerCategoryTemperature": -25, "upperCategoryTemperature": 100, "standard": "IEC 60068-1"}, False),
+    ("25/100/21", False)])
+def test_climatic_category(registry, category, ok):
+    assert valid(_utils_def(registry, "climaticCategory"), category) is ok
+
+
+APPROVAL_MARKS = ["UL", "UR", "cUL", "cURus", "cULus", "CSA", "VDE", "ENEC", "CQC", "CCC", "SEMKO", "TUV",
+                  "KEMA", "OEVE", "NEMKO", "DEMKO", "IMQ", "SEV", "METI"]
+
+
+@pytest.mark.parametrize("mark", APPROVAL_MARKS)
+def test_approval_accepts_every_mark(registry, mark):
+    assert valid(_utils_def(registry, "approval"), {"mark": mark})
+
+
+def test_approval_mark_members_exact():
+    utils = json.loads((REPO / "schemas/utils.json").read_text())
+    assert utils["$defs"]["approvalMark"]["enum"] == APPROVAL_MARKS
+
+
+@pytest.mark.parametrize("approval, ok", [
+    # WE 810912006 p2: "cURus Approval E502193 [UL 60939-3/ CSA C22.2 NO. 8-13]"
+    ({"mark": "cURus", "certificateNumber": "E502193",
+      "standards": [{"standard": "UL 60939-3"}, {"standard": "CSA C22.2 No. 8-13"}]}, True),
+    # TDK B3291*H4/J4 p4: "EN IEC 60384-14:2023   ENEC-05504"
+    ({"mark": "ENEC", "certificateNumber": "ENEC-05504",
+      "standards": [{"standard": "EN IEC 60384-14", "edition": "2023"}]}, True),
+    ({"mark": "cUL"}, True),  # TDK B84113H p2: "ENEC, UL and cUL approval"
+    ({"certificateNumber": "E502193"}, False),
+    ({"mark": "ENEC 10"}, False), ({"mark": "ul"}, False), ({"mark": "ÖVE"}, False), ({"mark": "CE"}, False), ({"mark": "RoHS"}, False),
+    ({"mark": "UL", "certificateNumber": " "}, False), ({"mark": "UL", "certificateNumber": 163070}, False),
+    ({"mark": "UL", "standards": []}, False),
+    ({"mark": "UL", "standards": ["UL 1283"]}, False),
+    ({"mark": "UL", "standards": [{"standard": "UL 1283"}, {"standard": "UL 1283"}]}, False),
+    ({"mark": "UL", "fileNumber": "E163070"}, False),
+    ("UL E163070", False)])
+def test_approval(registry, approval, ok):
+    assert valid(_utils_def(registry, "approval"), approval) is ok
+
+
+@pytest.mark.parametrize("declaration, ok", [
+    ({"mtbf": 200000, "mtbfIsMinimum": True, "standard": "MIL-HDBK-217F"}, True),  # SCHURTER "> 200'000 h acc. to MIL-HB-217 F"
+    ({"mtbf": 400000, "standard": "MIL-HDBK-217F"}, True),                         # SCHURTER FMES p1, no bound printed
+    ({"mtbf": 292100.0, "standard": "Telcordia-SR-332", "conditions": {"ambientTemperature": 25.0}}, True),  # COAS example 02
+    ({"mtbf": 1e6, "conditions": {"loadFraction": 1, "confidence": 0.9}}, True),
+    ({"standard": "MIL-HDBK-217F"}, False), ({"mtbf": 0}, False), ({"mtbf": "> 200000"}, False),
+    ({"mtbf": 200000, "mtbfIsMinimum": "yes"}, False),
+    ({"mtbf": 200000, "standard": "MIL-HB-217 F"}, False),
+    ({"mtbf": 200000, "fit": 5000}, False),
+    ({"mtbf": 200000, "conditions": {"loadFraction": 80}}, False),
+    ({"mtbf": 200000, "conditions": {"loadFraction": 0}}, False),
+    ({"mtbf": 200000, "conditions": {"confidence": 90}}, False),
+    ({"mtbf": 200000, "conditions": {"confidence": 0}}, False),
+    ({"mtbf": 200000, "conditions": {"ambientTemperature": "40"}}, False),
+    ({"mtbf": 200000, "conditions": {"temperature": 40}}, False)])
+def test_reliability_declaration(registry, declaration, ok):
+    assert valid(_utils_def(registry, "reliabilityDeclaration"), declaration) is ok
+
+
+@pytest.mark.parametrize("curve, ok", [
+    ({"temperature": [0, 40, 100], "amplitude": [1, 1, 0]}, True),   # WE 810912006 p3, three of its points
+    ({"temperature": [57, 70, 125], "amplitude": [1.1, 1, 0]}, True),  # TDK plots Iop/IR above 1 (B82726S3223A340 p5)
+    ({"temperature": [40, 100], "amplitude": [1, -0.1]}, False),
+    ({"temperature": [40], "amplitude": [1, 0]}, False), ({"temperature": [40, 100], "amplitude": [1]}, False),
+    ({"temperature": [40, 100]}, False), ({"amplitude": [1, 0]}, False),
+    ({"temperature": ["40", 100], "amplitude": [1, 0]}, False),
+    ({"temperature": [40, 100], "amplitude": [1, 0], "unit": "%"}, False),
+    ({"xData": [40, 100], "yData": [1, 0]}, False)])
+def test_derating_curve(registry, curve, ok):
+    assert valid(_utils_def(registry, "deratingCurve"), curve) is ok

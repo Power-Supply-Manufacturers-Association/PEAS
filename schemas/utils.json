@@ -1749,6 +1749,167 @@
                 "RIAC-217Plus"
             ]
         },
+        "climaticCategory": {
+            "title": "climaticCategory",
+            "description": "Climatic category of a part per IEC 60068-1, as its document prints it: '25/100/21' = lower category temperature -25 °C / upper category temperature +100 °C / 21 days of damp-heat test. The first number is printed WITHOUT its minus sign ('25' is -25 °C); leading zeros ('25/085/21') carry no meaning. It is the category the part was tested to, not its operating temperature range: neither is derived from the other. Absent = not stated.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "lowerCategoryTemperature",
+                "upperCategoryTemperature"
+            ],
+            "properties": {
+                "lowerCategoryTemperature": {
+                    "description": "Lower category temperature (cold test), in degrees Celsius, with its sign: '25/...' is -25, '0/200/56' is 0. A positive value is rejected, because it is the printed number copied without its sign.",
+                    "type": "number",
+                    "maximum": 0
+                },
+                "upperCategoryTemperature": {
+                    "description": "Upper category temperature (dry-heat test), in degrees Celsius.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "dampHeatDays": {
+                    "description": "Duration of the steady-state damp-heat test, in days, as printed (21 or 56 on most sheets). Absent = the document prints the two temperatures only ('40/+85 °C').",
+                    "type": "integer",
+                    "minimum": 1
+                }
+            }
+        },
+        "approvalMark": {
+            "title": "approvalMark",
+            "description": "Approval (certification) mark as the document names it. `UL` = UL, listed or not said; `UR` = printed as UR (UL Recognized Component); `cUL`, `cURus`, `cULus` = the combined Canada / US marks, kept as printed and never split into UL and CSA. `ENEC` is written without the number of the certification body ('ENEC 10' is ENEC). `OEVE` is ÖVE, spelled as SCHURTER prints it. A certificate that names no mark, a CE or UKCA declaration, RoHS and REACH are not approval marks. A printed mark outside this list is not mapped to the nearest one: it is reported and the list is extended.",
+            "type": "string",
+            "enum": [
+                "UL",
+                "UR",
+                "cUL",
+                "cURus",
+                "cULus",
+                "CSA",
+                "VDE",
+                "ENEC",
+                "CQC",
+                "CCC",
+                "SEMKO",
+                "TUV",
+                "KEMA",
+                "OEVE",
+                "NEMKO",
+                "DEMKO",
+                "IMQ",
+                "SEV",
+                "METI"
+            ]
+        },
+        "approval": {
+            "title": "approval",
+            "description": "One approval a part HOLDS: the mark, its certificate or file number and the standards it was granted under. One entry per mark and number: a sheet that prints two numbers for one mark gives two entries. A standard the part was only 'designed according to' is not an approval, and neither is the approval of a material used in the part (the UL file of its plastic). Distinct from `complianceTarget`, which names a standard and proves no certificate.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "mark"
+            ],
+            "properties": {
+                "mark": {
+                    "$ref": "#/$defs/approvalMark"
+                },
+                "certificateNumber": {
+                    "description": "Certificate or file number exactly as printed ('E502193', '40048805', 'ENEC-05504', 'CQC23001406342'). Absent = the document names the mark without a number.",
+                    "type": "string",
+                    "pattern": "\\S"
+                },
+                "standards": {
+                    "description": "Standards the document prints beside this mark, one entry each ('UL 60939-3/ CSA C22.2 NO. 8-13' is two). Absent = no standard printed for the mark.",
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                        "$ref": "#/$defs/complianceTarget"
+                    }
+                }
+            }
+        },
+        "reliabilityDeclaration": {
+            "title": "reliabilityDeclaration",
+            "description": "A PREDICTED reliability figure with its qualifiers (documents qualify MTBF by standard, load, temperature and confidence). Distinct from `qualifiedReliability`, the failure-rate level a part is certified to.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "mtbf"
+            ],
+            "properties": {
+                "mtbf": {
+                    "description": "Mean time between failures, in hours (the unit every document prints; an exception to SI, as for the lifetimes).",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "mtbfIsMinimum": {
+                    "description": "True when the document prints the figure as a lower bound: '> 200'000 h' or '1631.5K hrs min.'. Absent = the figure is printed without a bound.",
+                    "type": "boolean"
+                },
+                "standard": {
+                    "description": "Prediction standard the figure was calculated with. Sheets spell it loosely: 'MIL-HB-217 F' is MIL-HDBK-217F.",
+                    "$ref": "#/$defs/reliabilityStandard"
+                },
+                "conditions": {
+                    "$ref": "#/$defs/reliabilityConditions"
+                }
+            }
+        },
+        "reliabilityConditions": {
+            "title": "reliabilityConditions",
+            "description": "Conditions a reliability figure is stated at. Each is absent when not stated.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "ambientTemperature": {
+                    "description": "Ambient temperature, in degrees Celsius.",
+                    "type": "number"
+                },
+                "loadFraction": {
+                    "description": "Load as a fraction of the rating.",
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1
+                },
+                "confidence": {
+                    "description": "Statistical confidence level as a fraction (0.9 = 90 %).",
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "exclusiveMaximum": 1
+                }
+            }
+        },
+        "deratingCurve": {
+            "title": "deratingCurve",
+            "description": "Permissible fraction of a rating against temperature, as paired arrays: amplitude[i] is the fraction at temperature[i]. The slot that uses it says which rating is derated (current, power) and which temperature is meant (ambient, terminal). A plot in percent is divided by 100. Equal lengths and rising temperatures cannot be checked by JSON Schema. A curve in amperes or watts does not go here.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "temperature",
+                "amplitude"
+            ],
+            "properties": {
+                "temperature": {
+                    "description": "Temperature breakpoints, in degrees Celsius.",
+                    "type": "array",
+                    "minItems": 2,
+                    "items": {
+                        "type": "number"
+                    }
+                },
+                "amplitude": {
+                    "description": "Fraction of the rated value at each temperature (1 = full rating). It may exceed 1 below the rated temperature: TDK plots Iop/IR up to 1.1. A module whose sheets never exceed the rating adds `maximum: 1` at its own alias.",
+                    "type": "array",
+                    "minItems": 2,
+                    "items": {
+                        "type": "number",
+                        "minimum": 0
+                    }
+                }
+            }
+        },
         "semiconductorSubApplication": {
             "description": "Semiconductor sub-application narrowing.",
             "type": "string",

@@ -664,3 +664,46 @@ ingest gate (JSON Schema cannot compare arrays). Families narrow `quantity` to t
 subset at the slot: RFAS `rfFilter.electrical.frequencyCurves` (insertionLoss, returnLoss,
 impedance) and CONAS `familyDataInterface.frequencyCurves` (insertionLoss, returnLoss,
 crosstalk, commonModeRejection; RJ45 magnetic jacks only). `curve` is unchanged.
+
+## Climatic category, approvals, MTBF, derating curve
+
+Four facts that filters, capacitors, inductors, varistors, sensors and connectors all print. The defs
+live in `PEAS/schemas/utils.json`; a module adds a property that `$ref`s them where it needs one.
+
+**`climaticCategory`** (IEC 60068-1). `25/100/21` means -25 °C / +100 °C / 21 days of damp heat. The
+first number is printed without its minus sign, so a positive lower temperature is rejected.
+`dampHeatDays` is optional: some sheets print the temperatures only. It is not the operating range.
+
+```json
+{"lowerCategoryTemperature": -25, "upperCategoryTemperature": 100, "dampHeatDays": 21}
+```
+
+**`approval`**. One approval the part holds: `mark` (required, enum `approvalMark`), `certificateNumber`
+as printed, `standards[]` as `complianceTarget`. One entry per mark and number. "Designed according
+to UL 1283" is not an approval, and neither is the UL file of a plastic used in the part. Würth
+810912006 prints `cURus E502193 [UL 60939-3/ CSA C22.2 NO. 8-13]`:
+
+```json
+{"mark": "cURus", "certificateNumber": "E502193",
+ "standards": [{"standard": "UL 60939-3"}, {"standard": "CSA C22.2 NO. 8-13"}]}
+```
+
+**`reliabilityDeclaration`**. A predicted MTBF in hours, with its `standard` (`reliabilityStandard`) and
+`conditions` (`ambientTemperature` °C, `loadFraction`, `confidence`). `mtbfIsMinimum` is true when
+the sheet prints a bound (`> 200'000 h`, `1631.5K hrs min.`). A certified failure-rate level is
+`qualifiedReliability` instead.
+
+```json
+{"mtbf": 200000, "mtbfIsMinimum": true, "standard": "MIL-HDBK-217F"}
+```
+
+**`deratingCurve`**. Fraction of a rating against temperature: `temperature[]` in °C, `amplitude[]` with
+1 = full rating (divide a percent plot by 100). The slot's name and description say which rating and
+which temperature. It is the shape RAS and CONAS each defined; `amplitude` has no upper limit here
+because TDK plots Iop/IR above 1 below the rated temperature. `curve` is not used: its labels are
+free text, so nothing would say whether 80 is a percentage or amperes. Equal lengths and rising
+temperatures are for the ingest gate to check.
+
+```json
+{"temperature": [0, 40, 100], "amplitude": [1, 1, 0]}
+```

@@ -768,7 +768,9 @@ def test_no_module_local_pin_function_vocabulary():
 SURGE_WAVEFORMS = ["8/20", "10/1000", "10/350", "2/10", "5/320", "10/700",
                    "10/560", "9/720", "10/160", "TLP 100 ns",
                    # 2026-10 telecom current waves, as thyristor-protector datasheets print them
-                   "5/310", "5/200", "0.2/310", "10/360"]
+                   "5/310", "5/200", "0.2/310", "10/360",
+                   # 2026-12 "simultaneous" surge line of the Bourns TISP4xxxJ3BJ
+                   "4/250"]
 
 
 @pytest.fixture(scope="session")
@@ -806,6 +808,14 @@ def test_surge_waveform_10_700_is_also_a_current_label():
     assert "'10/700' VOLTAGE wave (open circuit)" not in d
     assert "on a CURRENT rating it is the current that generator drives" in d
     assert "never converted into each other" in d
+
+
+def test_surge_waveform_4_250_is_kept_apart_from_5_310():
+    """Amendment 2026-12-30: one Bourns table prints 4/250 ('simultaneous') and 5/310 ('single'),
+    both from the 10/700 generator. The description must keep the two labels unconverted."""
+    d = json.loads((REPO / "schemas/utils.json").read_text())["$defs"]["surgeWaveform"]["description"]
+    assert "'4/250' current wave" in d
+    assert "never converted to or from '5/310' or '10/700'" in d
 
 
 # --- resistive-element pin roles (2026-10, AAS digitalPotentiometer) -------------

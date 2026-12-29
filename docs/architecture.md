@@ -436,6 +436,7 @@ with one exception, `10/700` (amended 2026-10-18, see the RFC):
 | `5/200` | current (of the VDE 0433 10/700 generator) | VDE 0433 |
 | `0.2/310` | current (of the I3124 0.5/700 generator) | I3124 |
 | `10/360` | current, as SIDACtor-class protector surge tables print it (Eaton SMCP, Littelfuse) | -- |
+| `4/250` | current (of the 10/700 generator, as Bourns prints it for the "simultaneous" surge line of the TISP4xxxJ3BJ; the "single" line beside it is `5/310`; kept as printed) | ITU-T K.20 / K.21 |
 
 ISO 7637 / ISO 16750 pulses and IEC 61000-4-2 ESD discharges are not members (ESD ratings
 live in SAS `esdVoltageContact`/`esdVoltageAir`). A waveform outside the list cannot be

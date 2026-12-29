@@ -86,6 +86,15 @@ eight impulse ratings and an Eaton SMCP loses its 10/360 rating. New user: SAS t
 (`peakPulseCurrents[].waveform`, required on every entry). Enum appends only; no existing value
 changes meaning.
 
+## Amendment 2026-12-30: `4/250` (approved by Alf 2026-12-30)
+
+One label is appended: `4/250`, the current wave the Bourns TISP4xxxJ3BJ datasheet (July 2003,
+revised July 2019, page 2, absolute maximum ratings) prints as "4/250 µs (ITU-T K.20/21, 10/700 µs
+voltage waveshape, simultaneous)", ±370 A. The same table prints "5/310 µs (ITU-T K.20/21, 10/700 µs
+voltage wave shape, single)", ±350 A, so the two are separate ratings of one part and are kept apart
+as printed. Without the label the fourteen TISP4xxxJ3BJ records leave the ±370 A line out. Enum
+append only; no existing value changes meaning.
+
 ## Data impact
 
 None. All 4,086 live varistor rows and 34,746 live diode rows validate before and after

@@ -593,6 +593,39 @@ code, never read off letters in the code. Evidence goes in the record's `provena
 `manufacturerInfo` wires the property next to `orderCode`, and MAS inherits it through its
 `allOf`. `orderCode` (one string) is unchanged.
 
+## Aliases
+
+`manufacturerInfo.aliases[]` keeps other spellings of THIS part's identifier so that a search
+finds the part under them: the spelling this catalogue stored before the record was renamed to
+the manufacturer's form, a distributor's spelling, a typo in the manufacturer's own document.
+An alias is never an identity: it is not used for duplicate checks, joins or matching one record
+to another (a hyphen can be identity: Eaton 10BJ6-0A is not 10BJ60A). A code the manufacturer
+prints as orderable is not an alias; it goes in `orderableCodes`.
+
+```json
+"manufacturerInfo": {
+    "name": "KEMET",
+    "reference": "SBC1-220-132",
+    "aliases": [
+        {"spelling": "SBC1220132", "kind": "previousCatalogueSpelling",
+         "note": "catalogue spelling before the rename to the datasheet's hyphenated form"}
+    ]
+}
+```
+
+| key | | meaning |
+|---|---|---|
+| `spelling` | required | the other spelling, exactly as written where it was found |
+| `kind` | required | `previousCatalogueSpelling` (this catalogue's spelling before a rename), `distributorSpelling` (a distributor lists the part under it), `datasheetTypo` (the manufacturer's document misprints it) |
+| `note` | optional | short human note (which distributor, which page); not evidence |
+
+The evidence goes in the record's `provenance[]` with `fields: ["manufacturerInfo.aliases"]`.
+The def is `partNumberAlias` in `PEAS/schemas/utils.json`; every family that extends PEAS
+`manufacturerInfo` by `allOf` inherits the property, so no module schema changes. COAS
+`converter.json` copies the PEAS manufacturerInfo properties one by one, by pointer, into a
+closed object, so it lists `aliases` itself (its `test_manufacturer_info_carries_every_peas_field`
+guards that).
+
 ## Curve families
 
 A datasheet often plots one characteristic at several conditions: V_F(I_F) at Tj = 25, 125

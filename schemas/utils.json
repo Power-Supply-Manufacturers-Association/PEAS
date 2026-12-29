@@ -1023,6 +1023,15 @@
                         "$ref": "#/$defs/orderableCode"
                     }
                 },
+                "aliases": {
+                    "description": "Other spellings of THIS part's identifier, kept so a search finds the part: the spelling this catalogue stored before a rename to the manufacturer's form (KEMET SBC1220132 renamed to the sheet's SBC1-220-132), a distributor's spelling, a datasheet typo. NEVER used for identity, duplicate checks or joins (a hyphen can be identity: Eaton 10BJ6-0A is not 10BJ60A). Not for codes the manufacturer prints as orderable: those are orderableCodes. The evidence goes in the record's provenance[] with fields: [\"manufacturerInfo.aliases\"].",
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                        "$ref": "#/$defs/partNumberAlias"
+                    }
+                },
                 "datasheetUrl": {
                     "type": "string",
                     "format": "uri",
@@ -1092,6 +1101,36 @@
                 "tube",
                 "bulk"
             ]
+        },
+        "partNumberAlias": {
+            "title": "partNumberAlias",
+            "description": "One other spelling of a part's identifier, kept only so a search finds the part. Never an identity: it is not used for duplicate checks, joins or matching one record to another.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "spelling",
+                "kind"
+            ],
+            "properties": {
+                "spelling": {
+                    "type": "string",
+                    "pattern": "\\S",
+                    "description": "The other spelling, exactly as it was written where it was found (case, hyphens, slashes and spaces kept)."
+                },
+                "kind": {
+                    "type": "string",
+                    "enum": [
+                        "previousCatalogueSpelling",
+                        "distributorSpelling",
+                        "datasheetTypo"
+                    ],
+                    "description": "Where the spelling comes from. 'previousCatalogueSpelling' = the spelling this catalogue stored before the record was renamed to the manufacturer's form; 'distributorSpelling' = a distributor's listing of this part under another spelling; 'datasheetTypo' = a spelling the manufacturer's own document prints by mistake (a code the manufacturer prints as orderable belongs in orderableCodes, not here)."
+                },
+                "note": {
+                    "type": "string",
+                    "description": "Short human note on the spelling (e.g. which distributor or which datasheet page). Evidence goes in the record's provenance, not here."
+                }
+            }
         },
         "resultOrigin": {
             "description": "Origin of the value of an output result.",

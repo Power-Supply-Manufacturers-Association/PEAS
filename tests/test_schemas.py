@@ -464,6 +464,48 @@ def test_semiconductor_thermal_stays_closed(registry):
 
 # --- quantity price breaks (proposal 2026-12-07) ------------------------------------------
 
+_ALIAS = {"spelling": "SBC1220132", "kind": "previousCatalogueSpelling",
+          "note": "catalogue spelling before the rename to the datasheet's hyphenated form"}
+
+
+def _manufacturer_info(registry):
+    return Draft202012Validator({"$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo"}, registry=registry)
+
+
+def test_manufacturer_aliases_validate(registry):
+    assert valid(_manufacturer_info(registry),
+                 {"name": "KEMET", "reference": "SBC1-220-132", "aliases": [_ALIAS]})
+
+
+@pytest.mark.parametrize("aliases", [
+    [],
+    [{"kind": "previousCatalogueSpelling"}],
+    [{"spelling": "SBC1220132"}],
+    [{"spelling": "SBC1220132", "kind": "guess"}],
+    [{"spelling": " ", "kind": "datasheetTypo"}],
+    [{"spelling": "SBC1220132", "kind": "distributorSpelling", "source": "Mouser"}],
+    [_ALIAS, _ALIAS],
+])
+def test_manufacturer_aliases_reject(registry, aliases):
+    assert not valid(_manufacturer_info(registry), {"name": "KEMET", "aliases": aliases})
+
+
+@pytest.mark.parametrize("ref", [
+    "https://psma.com/mas/magnetic.json#/properties/manufacturerInfo",
+    "https://psma.com/sas/mosfet.json#/properties/manufacturerInfo",
+    "https://psma.com/cas/capacitor.json#/$defs/manufacturerInfo",
+    "https://psma.com/ras/resistor.json#/properties/manufacturerInfo",
+])
+def test_manufacturer_aliases_inherited_by_families(registry, ref):
+    # A closed family extension (allOf + unevaluatedProperties:false) must accept the base's
+    # aliases, and still reject an unknown sibling key.
+    v = Draft202012Validator({"$ref": ref}, registry=registry)
+    base = {"name": "KEMET", "reference": "SBC1-220-132"}
+    before = sorted(e.message for e in v.iter_errors(base))
+    assert sorted(e.message for e in v.iter_errors({**base, "aliases": [_ALIAS]})) == before
+    assert sorted(e.message for e in v.iter_errors({**base, "aliasesX": [_ALIAS]})) != before
+
+
 def _distributor_info(registry):
     return Draft202012Validator({"$ref": "https://psma.com/peas/utils.json#/$defs/distributorInfo"}, registry=registry)
 
